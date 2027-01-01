@@ -76,7 +76,7 @@ func main() {
 - **Mathematical foundation & falsifiable claims:** [`docs/paper.md`](docs/paper.md) and [`docs/falsifiable-claims.md`](docs/falsifiable-claims.md)
 - **Lean 4 proofs & exact differential oracle:** [`formal/README.md`](formal/README.md)
 - **Build a thin domain wrapper for your own graph:** [`docs/bring-your-own-graph.md`](docs/bring-your-own-graph.md)
-- **CI-verified Go `Example*` tests** (also rendered on [pkg.go.dev](https://pkg.go.dev/github.com/stephen-mcelhose/star-schur)): [`graph/example_test.go`](graph/example_test.go), [`semiring/example_semirings_test.go`](semiring/example_semirings_test.go), [`reducer/example_test.go`](reducer/example_test.go), [`streaming/example_test.go`](streaming/example_test.go)
+- **CI-verified Go `Example*` tests** (also rendered on [pkg.go.dev](https://pkg.go.dev/github.com/stephen-mcelhose/star-schur)): [`graph/example_test.go`](graph/example_test.go), [`semiring/example_semirings_test.go`](semiring/example_semirings_test.go), [`reducer/example_test.go`](reducer/example_test.go), [`streaming/example_test.go`](streaming/example_test.go) *(includes concurrent-channel and distributed HTTP RPC worker → coordinator examples)*
 
 ## Packages
 
