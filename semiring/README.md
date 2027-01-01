@@ -1,6 +1,6 @@
-# `go/semiring` — Star-Semiring Catalog & Algebraic Metadata
+# `semiring` — Star-Semiring Catalog & Algebraic Metadata
 
-Single source of truth for the algebraic properties, value domains, convergence hazards, and operational routing of all 19 star-semirings implementing [`Semiring[T]`](semiring.go). For per-rig RFD cards (contract tables, numerical hazards, verified DOIs, and Lean 4 proofs), see **[`docs/semiring-catalog/`](../../docs/semiring-catalog/README.md)**. Building a custom domain wrapper? Start with **[Bring Your Own Graph: Thin Wrapper Generator](../../docs/bring-your-own-graph.md)**.
+Single source of truth for the algebraic properties, value domains, convergence hazards, and operational routing of all 19 star-semirings implementing [`Semiring[T]`](semiring.go). For per-rig RFD cards (contract tables, numerical hazards, verified DOIs, and Lean 4 proofs), see **[`docs/semiring-catalog/`](../docs/semiring-catalog/README.md)**. Building a custom domain wrapper? Start with **[Bring Your Own Graph: Thin Wrapper Generator](../docs/bring-your-own-graph.md)**.
 
 ---
 
@@ -135,7 +135,7 @@ Pick the story below that matches what you are trying to **measure** or **evolve
    > [!NOTE]
    > **Theory bridge:** *Clamped interval-union self-time* subtracts the merged time intervals of parallel child spans from the parent span so overlapping fan-out calls never produce negative durations ([OpenTelemetry `spanmetricsconnector` `self_time`](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/connector/spanmetricsconnector/README.md)).
 
-4. **As a Distributed Systems Engineer**, in order to **scale boundary optimization across independent networks communicating over a shared bus without exposing internal topologies**, consider **`ReduceSemiringAcrossSubdomains` | `MergeSemiringReductions` | `ReduceSemiringAcrossSubdomains`** ([`go/reducer/semiring_scatter.go`](../reducer/semiring_scatter.go) → [`go/reducer/compose.go`](../reducer/compose.go)) — each regional network eliminates its own internal nodes and publishes only its compact $M \times M$ boundary summary (preserving non-zero self-loops), which lifts directly into a higher-order solve over the shared bus. Precondition: subdomains must not have direct backdoor edges bypassing the declared `CapturingStates`.
+4. **As a Distributed Systems Engineer**, in order to **scale boundary optimization across independent networks communicating over a shared bus without exposing internal topologies**, consider **`ReduceSemiringAcrossSubdomains` | `MergeSemiringReductions` | `ReduceSemiringAcrossSubdomains`** ([`reducer/semiring_scatter.go`](../reducer/semiring_scatter.go) → [`reducer/compose.go`](../reducer/compose.go)) — each regional network eliminates its own internal nodes and publishes only its compact $M \times M$ boundary summary (preserving non-zero self-loops), which lifts directly into a higher-order solve over the shared bus. Precondition: subdomains must not have direct backdoor edges bypassing the declared `CapturingStates`.
 
    > [!NOTE]
    > **Theory bridge:** *Hierarchical 2-level Schur/Kleene composition* is like **divide-and-conquer nested dissection** — solving each self-contained subsystem once, replacing it with its compact interface table, and solving the much smaller top-level network over those interfaces ([Wikipedia: Schur complement](https://en.wikipedia.org/wiki/Schur_complement); [George 1973](https://doi.org/10.1137/0710032)).
@@ -163,4 +163,4 @@ Pick the story below that matches what you are trying to **measure** or **evolve
 
 $$s_{11}^{(0)} = d_{11}^*, \quad s_{00} = (d_{00} \oplus d_{01} s_{11}^{(0)} d_{10})^*, \quad s_{01} = s_{00} d_{01} s_{11}^{(0)}, \quad s_{10} = s_{11}^{(0)} d_{10} s_{00}, \quad s_{11} = s_{11}^{(0)} \oplus s_{10} d_{01} s_{11}^{(0)}$$
 
-See [`docs/math-toolbox.md`](../../docs/math-toolbox.md) (`T-04`, `T-09`) for numerical stability notes and primary references.
+See [`docs/math-toolbox.md`](../docs/math-toolbox.md) (`T-04`, `T-09`) for numerical stability notes and primary references.

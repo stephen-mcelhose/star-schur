@@ -1,11 +1,14 @@
 .DEFAULT_GOAL := help
 SHELL := /bin/bash
 
-.PHONY: help check go-fmt go-fmt-check go-fix go-vet go-test go-check go-bench \
+SPEC_DIR ?= docs/specs
+
+.PHONY: help check go-fmt go-fmt-check go-fix go-vet go-lint go-test go-doc go-check go-bench \
+	specs specs-graph specs-semiring specs-reducer specs-streaming \
 	prose-check formal-sync catalog-check catalog-links lean-install verify-formal
 
 help: ## Show available targets
-	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
 
 go-fmt: ## Format Go files with gofmt -s
 	gofmt -w -s .
@@ -22,14 +25,35 @@ go-fix: ## Apply Go language/stdlib modernizations via go fix
 go-vet: ## Run go vet across all Go packages
 	go vet ./...
 
+go-lint: ## Run golangci-lint (complexity + gosec/revive/unparam/misspell)
+	golangci-lint run ./...
+
 go-test: ## Run Go unit, property, and Example tests with race detector
 	go test -race ./...
+
+go-doc: ## Render Go package documentation for all public packages
+	go doc ./graph && go doc ./semiring && go doc ./reducer && go doc ./streaming
 
 go-check: go-fmt-check go-vet go-test ## Run Go format check, vet, and race-checked tests
 
 go-bench: ## Run Go semiring scatter-gather and streaming benchmarks
 	go test -run='^$$' -bench='Benchmark(ReduceSemiring|Hierarchical1000Node)' -benchmem ./reducer
 	go test -run='^$$' -bench='BenchmarkStreamingUpdate_vs_BatchReduce' -benchmem ./streaming
+
+specs: ## Generate all RFC 2119 runnable specs into SPEC_DIR (default: docs/specs)
+	python3 scripts/generate_specs.py --all --out-dir $(SPEC_DIR)
+
+specs-graph: ## Generate RFC 2119 runnable specs for ./graph
+	python3 scripts/generate_specs.py --pkg ./graph --out-dir $(SPEC_DIR)
+
+specs-semiring: ## Generate RFC 2119 runnable specs for ./semiring
+	python3 scripts/generate_specs.py --pkg ./semiring --out-dir $(SPEC_DIR)
+
+specs-reducer: ## Generate RFC 2119 runnable specs for ./reducer
+	python3 scripts/generate_specs.py --pkg ./reducer --out-dir $(SPEC_DIR)
+
+specs-streaming: ## Generate RFC 2119 runnable specs for ./streaming
+	python3 scripts/generate_specs.py --pkg ./streaming --out-dir $(SPEC_DIR)
 
 prose-check: ## Verify clickable Domain Prose Read-Aloud file#L<line> anchors
 	python3 scripts/check_read_alouds.py

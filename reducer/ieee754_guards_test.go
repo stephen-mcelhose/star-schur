@@ -90,10 +90,11 @@ func TestStateReducer_MUST_validate_ctx_skip_zero_weight_phantoms_and_allow_trop
 
 	// nil ctx MUST return error (never panic) on both sequential and scatter-gather paths.
 	//lint:ignore SA1012 intentionally testing nil context boundary validation
-	_, err = r.ReduceToCapturingStates(nil, g)
+	var nilCtx context.Context
+	_, err = r.ReduceToCapturingStates(nilCtx, g)
 	require.Error(t, err)
 	//lint:ignore SA1012 intentionally testing nil context boundary validation
-	_, err = r.ReduceAcrossSubdomains(nil, g)
+	_, err = r.ReduceAcrossSubdomains(nilCtx, g)
 	require.Error(t, err)
 
 	// canceled ctx MUST return error even with 0 internal nodes on both paths.

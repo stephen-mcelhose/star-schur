@@ -6,7 +6,7 @@ Given a weighted directed graph partitioned into **capturing (boundary) states**
 
 $$S = A + B \otimes D^{*} \otimes C$$
 
-- **Zero SQL, zero domain lock-in:** runtime dependencies are **Go stdlib + `golang.org/x/sync` only**.
+- **Minimal runtime dependencies:** Go stdlib + `golang.org/x/sync` only.
 - **19 algebraic rigs (`semiring/`):** `LinearField`, `TropicalMinPlus`, `TropicalMaxPlus`, `Bottleneck`, `SumProduct`, `MaxProduct`, `Log`, `Boolean`, `Divisibility`, `Regexp`, `Provenance`, `Expectation`, `SecondOrderExpectation`, `ShortLex`, plus `Product`, `Lexicographic`, `Dual`, `VectorDual4`, and `DualLinearField` combinators — each documented in [`docs/semiring-catalog/`](docs/semiring-catalog/README.md).
 - **Lean 4 + Mathlib formal proofs (`formal/`):** 42 machine-checked theorems (`0 sorry`) certifying 2×2 Kleene-star unfolding, vertex-separator scatter-gather, Meyer stochastic complement, Kron reduction, Gaussian precision-block Schur inverse, streaming delta equivalence, and dual-number sensitivity — plus a 17-rig exact Lean oracle (`dgs-oracle`) differentially tested against Go via `pgregory.net/rapid`.
 - **Vertex-separator scatter-gather & streaming (`reducer/`, `streaming/`):** decompose graphs into bounded local boxes ($\le 12$ direct children per box), eliminate each subdomain independently in parallel, and re-fold only modified subdomains in $O(M^2)$ via `BoundaryCoordinator`.

@@ -1,17 +1,17 @@
 /-
 Certifies:
-  - `go/semiring/boolean.go` (`Boolean`)
-  - `go/semiring/field.go` (`LinearField`, exact rational model `ℚ`)
-  - `go/semiring/tropical.go` (`TropicalMinPlus`, `TropicalMaxPlus`)
-  - `go/semiring/bottleneck.go` (`Bottleneck`)
-  - `go/semiring/maxproduct.go` (`MaxProduct`)
-  - `go/semiring/sumproduct.go` (`SumProduct`, `ℚ≥0` guarded by `a < 1`)
-  - `go/semiring/expectation.go` (`Expectation`, first-order dual numbers over `ℚ≥0 × ℚ`)
-  - `go/semiring/divisibility.go` (`Divisibility` `(ℕ, gcd, lcm)` and `DualDivisibility` `(ℕ, lcm, gcd)`)
-  - `go/semiring/product.go` (`Product[A, B]`)
-  - `go/semiring/lexicographic.go` (`Lexicographic[TropicalMinPlus, TropicalMinPlus]` positive
+  - `semiring/boolean.go` (`Boolean`)
+  - `semiring/field.go` (`LinearField`, exact rational model `ℚ`)
+  - `semiring/tropical.go` (`TropicalMinPlus`, `TropicalMaxPlus`)
+  - `semiring/bottleneck.go` (`Bottleneck`)
+  - `semiring/maxproduct.go` (`MaxProduct`)
+  - `semiring/sumproduct.go` (`SumProduct`, `ℚ≥0` guarded by `a < 1`)
+  - `semiring/expectation.go` (`Expectation`, first-order dual numbers over `ℚ≥0 × ℚ`)
+  - `semiring/divisibility.go` (`Divisibility` `(ℕ, gcd, lcm)` and `DualDivisibility` `(ℕ, lcm, gcd)`)
+  - `semiring/product.go` (`Product[A, B]`)
+  - `semiring/lexicographic.go` (`Lexicographic[TropicalMinPlus, TropicalMinPlus]` positive
     instance + actual left-distributivity failure proof for `Lexicographic[Bottleneck, B]`)
-  - `go/semiring/dual.go` & `go/semiring/second_order_expectation.go` (`Dual[T]` generic
+  - `semiring/dual.go` & `semiring/second_order_expectation.go` (`Dual[T]` generic
     split-extension star-semiring and Conway star-semiring combinators, `T-13`)
 -/
 import Mathlib.Data.Nat.GCD.Basic
@@ -26,7 +26,7 @@ import DGS.StarSemiring
 namespace DGS
 
 -- ============================================================================
--- 1. Boolean Reachability (`go/semiring/boolean.go`)
+-- 1. Boolean Reachability (`semiring/boolean.go`)
 -- ============================================================================
 
 /-- `Boolean` reachability semiring: `(Bool, ||, &&, false, true, _ => true)`. -/
@@ -58,7 +58,7 @@ def booleanConway : ConwayStarSemiring Bool where
   star_product := by decide
 
 -- ============================================================================
--- 2. Exact Rational Linear Field (`go/semiring/field.go`)
+-- 2. Exact Rational Linear Field (`semiring/field.go`)
 -- ============================================================================
 
 /-- `LinearField` exact rational model: `(ℚ, +, *, 0, 1, a => (1 - a)⁻¹)` guarded by `a ≠ 1`. -/
@@ -90,7 +90,7 @@ def exactRationalField : StarSemiring ℚ where
     ring
 
 -- ============================================================================
--- 3. Tropical Min-Plus & Max-Plus (`go/semiring/tropical.go`)
+-- 3. Tropical Min-Plus & Max-Plus (`semiring/tropical.go`)
 -- ============================================================================
 
 /-- Exact tropical min-plus value: either `+∞` (`posInf`, unreachable) or a finite rational cost. -/
@@ -113,7 +113,7 @@ def TropicalMinPlusValue.addCost :
   | _, .posInf => .posInf
   | .finite x, .finite y => .finite (x + y)
 
-/-- Guard contract for `TropicalMinPlus` (`go/reducer/guards.go:TropicalMinPlusGuard`): `a ≥ 0`. -/
+/-- Guard contract for `TropicalMinPlus` (`reducer/guards.go:TropicalMinPlusGuard`): `a ≥ 0`. -/
 def TropicalMinPlusValue.isNonNegative : TropicalMinPlusValue → Prop
   | .posInf => True
   | .finite x => 0 ≤ x
@@ -203,7 +203,7 @@ def TropicalMaxPlusValue.addWeight :
   | _, .negInf => .negInf
   | .finite x, .finite y => .finite (x + y)
 
-/-- Guard contract for `TropicalMaxPlus` (`go/reducer/guards.go:TropicalMaxPlusGuard`): `a ≤ 0`. -/
+/-- Guard contract for `TropicalMaxPlus` (`reducer/guards.go:TropicalMaxPlusGuard`): `a ≤ 0`. -/
 def TropicalMaxPlusValue.isNonPositive : TropicalMaxPlusValue → Prop
   | .negInf => True
   | .finite x => x ≤ 0
@@ -250,7 +250,7 @@ def tropicalMaxPlus : StarSemiring TropicalMaxPlusValue where
       exact (max_eq_left ha).symm
 
 -- ============================================================================
--- 4. Bottleneck Widest-Path Capacity (`go/semiring/bottleneck.go`)
+-- 4. Bottleneck Widest-Path Capacity (`semiring/bottleneck.go`)
 -- ============================================================================
 
 /-- Non-negative link capacity: either unconstrained (`infinite`, multiplicative identity `one`)
@@ -316,7 +316,7 @@ def bottleneckCapacity : StarSemiring BottleneckCapacity where
 -- 5. MaxProduct & SumProduct Probabilistic Semirings (`maxproduct.go`, `sumproduct.go`)
 -- ============================================================================
 
-/-- Probability in `[0, 1]` for `MaxProduct` Viterbi MAP decoding (`go/semiring/maxproduct.go`). -/
+/-- Probability in `[0, 1]` for `MaxProduct` Viterbi MAP decoding (`semiring/maxproduct.go`). -/
 abbrev UnitProb := { q : ℚ // 0 ≤ q ∧ q ≤ 1 }
 
 private theorem rat_mul_max_left {x : ℚ} (hx : 0 ≤ x) (y z : ℚ) :
@@ -357,7 +357,7 @@ def maxProduct : StarSemiring UnitProb where
   star_unfolds_left := fun a _ => Subtype.ext (by simp [max_eq_left a.property.2])
   star_unfolds_right := fun a _ => Subtype.ext (by simp [max_eq_left a.property.2])
 
-/-- Non-negative rational weight `ℚ≥0` for `SumProduct` (`go/semiring/sumproduct.go`). -/
+/-- Non-negative rational weight `ℚ≥0` for `SumProduct` (`semiring/sumproduct.go`). -/
 abbrev NonNegRat := { q : ℚ // 0 ≤ q }
 
 /-- `SumProduct` semiring over `ℚ≥0`: `(+, *, 0, 1, a => (1 - a)⁻¹)` guarded by `a < 1`. -/
@@ -438,7 +438,7 @@ def lexBottleneckTimes (x y : ℚ × ℚ) : ℚ × ℚ :=
   (min x.1 y.1, x.2 + y.2)
 
 /--
-Certifies the hazard documented in `go/semiring/README.md` and `go/semiring/lexicographic.go`:
+Certifies the hazard documented in `semiring/README.md` and `semiring/lexicographic.go`:
 Pairing `Bottleneck` (`max, min`) as the primary component `A` of `Lexicographic[A, B]`
 **directly violates left-distributivity** because `min` is not cancellative:
   `a ⊗ (b ⊕ c) = (5, 0) ⊗ (20, 2) = (5, 2)`
@@ -455,7 +455,7 @@ theorem bottleneck_lexicographic_fails_left_distrib :
 
 /-- Finite lexicographic `(primaryCost, secondaryCost)` pair or `+∞` (absent path),
     certifying the positive `Lexicographic[TropicalMinPlus, TropicalMinPlus]` case
-    (`go/semiring/lexicographic.go`). -/
+    (`semiring/lexicographic.go`). -/
 inductive LexMinPlusValue where
   | posInf : LexMinPlusValue
   | finite : ℚ → ℚ → LexMinPlusValue
@@ -566,7 +566,7 @@ def lexicographicMinPlus : StarSemiring LexMinPlusValue where
 
 /--
 Exact rational first-order expectation pair `(probability, weightedValue) ∈ ℚ≥0 × ℚ` certifying
-`go/semiring/expectation.go` (`ExpectationValue`, Eisner 2002 / Li & Eisner 2009).
+`semiring/expectation.go` (`ExpectationValue`, Eisner 2002 / Li & Eisner 2009).
 -/
 @[ext]
 structure ExpectationRat where
@@ -633,7 +633,7 @@ def expectationSemiring : StarSemiring ExpectationRat where
       ring
 
 -- ============================================================================
--- 8. Divisibility & DualDivisibility Conway Star-Semirings (`go/semiring/divisibility.go`)
+-- 8. Divisibility & DualDivisibility Conway Star-Semirings (`semiring/divisibility.go`)
 -- ============================================================================
 
 private theorem nat_lcm_gcd_distrib_left (a b c : ℕ) :
@@ -682,7 +682,7 @@ private theorem nat_gcd_lcm_distrib_left (a b c : ℕ) :
     exact min_max_distrib_left _ _ _
 
 /--
-`Divisibility` Conway star-semiring (`go/semiring/divisibility.go`): `(ℕ, gcd, lcm, 0, 1, _ => 1)`.
+`Divisibility` Conway star-semiring (`semiring/divisibility.go`): `(ℕ, gcd, lcm, 0, 1, _ => 1)`.
 Unconditionally convergent with order-invariant elimination via `eliminate_one_node_is_order_invariant`.
 -/
 def divisibilityConway : ConwayStarSemiring ℕ where
@@ -710,7 +710,7 @@ def divisibilityConway : ConwayStarSemiring ℕ where
   star_product := fun _ _ => by simp
 
 /--
-`DualDivisibility` Conway star-semiring (`go/semiring/divisibility.go`): `(ℕ, lcm, gcd, 1, 0, _ => 0)`.
+`DualDivisibility` Conway star-semiring (`semiring/divisibility.go`): `(ℕ, lcm, gcd, 1, 0, _ => 0)`.
 Here `0` is the divisibility top element (`∀ n, n ∣ 0`). Unconditionally convergent with
 order-invariant elimination via `eliminate_one_node_is_order_invariant`.
 -/
@@ -739,7 +739,7 @@ def dualDivisibilityConway : ConwayStarSemiring ℕ where
   star_product := fun _ _ => by simp
 
 -- ============================================================================
--- 9. Generic Dual-Number (Split-Extension) Combinator (`go/semiring/dual.go`, `T-13`)
+-- 9. Generic Dual-Number (Split-Extension) Combinator (`semiring/dual.go`, `T-13`)
 -- ============================================================================
 
 universe u
@@ -747,9 +747,9 @@ universe u
 /--
 Classical math: **Dual-Number / Split-Extension Star-Semiring** `K[ε]/(ε²)`
 (Eisner 2002; Li & Eisner 2009; Baydin et al. 2018 forward-mode autodiff).
-Certifies `go/semiring/dual.go` (`DualValue[T]`, `Dual[T]`) and, via
+Certifies `semiring/dual.go` (`DualValue[T]`, `Dual[T]`) and, via
 `dualStarSemiring (dualStarSemiring exactRationalField)` restricted to `0 ≤ p < 1`
-(matching signed moments in `ℝ≥0 × ℝ³`), `go/semiring/second_order_expectation.go`.
+(matching signed moments in `ℝ≥0 × ℝ³`), `semiring/second_order_expectation.go`.
 -/
 @[ext]
 structure Dual (α : Type u) where
@@ -1020,7 +1020,7 @@ theorem dual_star_product {α : Type u} (c : ConwayStarSemiring α) (a b : Dual 
   (dualConway c).star_product a b
 
 -- ============================================================================
--- 10. ShortLex Free-Monoid Witness Semiring (`go/semiring/shortlex.go`)
+-- 10. ShortLex Free-Monoid Witness Semiring (`semiring/shortlex.go`)
 -- ============================================================================
 
 /-- Lexicographic `≤` on finite sequences of natural numbers (token IDs). -/
@@ -1235,7 +1235,7 @@ def ShortLexValue.times : ShortLexValue → ShortLexValue → ShortLexValue
   | _, none => none
   | some a, some b => some (a ++ b)
 
-/-- `ShortLex` (`go/semiring/shortlex.go`): exact idempotent, unconditionally convergent
+/-- `ShortLex` (`semiring/shortlex.go`): exact idempotent, unconditionally convergent
     `StarSemiring` over finite token sequences ordered by shortlex
     (https://en.wikipedia.org/wiki/Shortlex_order). -/
 def shortLex : StarSemiring ShortLexValue where

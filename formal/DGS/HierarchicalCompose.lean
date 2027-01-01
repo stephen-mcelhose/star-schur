@@ -1,7 +1,7 @@
 /-
 Certifies:
-  - `go/reducer/compose.go` (`SemiringReductionResultToEdges`, `MergeSemiringReductions`)
-  - `go/reducer/hierarchical_test.go` (Issue #31 2-level hierarchical breakout)
+  - `reducer/compose.go` (`SemiringReductionResultToEdges`, `MergeSemiringReductions`)
+  - `reducer/hierarchical_test.go` (Issue #31 2-level hierarchical breakout)
 
 Proves:
   1. `zero_edge_filtering_preserves_operator`: skipping `s.zero` entries when lifting a
@@ -25,7 +25,7 @@ universe u v
 namespace DGS
 
 /--
-Certifies `go/reducer/compose.go:SemiringReductionResultToEdges`:
+Certifies `reducer/compose.go:SemiringReductionResultToEdges`:
 Filtering out entries equal to `s.zero` when lifting a reduced boundary matrix to sparse edges
 and reconstructing by starting from `s.zero` and accumulating kept entries preserves every cell.
 -/
@@ -37,7 +37,7 @@ theorem zero_edge_filtering_preserves_operator {α : Type u} [DecidableEq α]
   · exact s.zero_plus val
 
 /--
-Level 1 regional reduction (`go/reducer/compose.go` + `hierarchical_test.go`):
+Level 1 regional reduction (`reducer/compose.go` + `hierarchical_test.go`):
 Eliminates internal node `y_internal` onto regional border node `x_border` using ONLY
 entries inside the region (`(x_border, x_border)`, `(x_border, y_internal)`,
 `(y_internal, y_internal)`, `(y_internal, x_border)`), with zero access to global bus nodes.
@@ -61,7 +61,7 @@ def liftRegionalBorderToLevel2 {α : Type u} {ι : Type v} [DecidableEq ι]
 /--
 Classical math: **Separator-Aware Crabtree–Haynsworth Quotient Property**
 (Multi-Level Nested Dissection / Hierarchical Schur Reduction: `M / (D₁ ∪ D₂) = (M / D₁) / D₂'`).
-Certifies true separator-aware 2-level hierarchical elimination (`go/reducer/compose.go`, Issue #31):
+Certifies true separator-aware 2-level hierarchical elimination (`reducer/compose.go`, Issue #31):
 When regional border node `x_border` separates internal node `y_internal` from global bus nodes
 `i` and `j` (`M i y_internal = s.zero` and `M y_internal j = s.zero`, with `i ≠ x_border` and
 `j ≠ x_border`):
@@ -84,7 +84,7 @@ theorem level1_eliminates_separated_internal_without_bus {α : Type u} {ι : Typ
              s.zero_times, s.times_zero, s.plus_zero]
 
 /--
-Certifies the non-negotiable self-loop invariant in `go/reducer/compose.go`:
+Certifies the non-negotiable self-loop invariant in `reducer/compose.go`:
 Constructs a real 3-node graph (`Fin 3`: `bus = 0`, `border = 1`, `internal = 2`) where:
   - `bus ↔ border` has weight `1`,
   - `border → internal` has weight `1/2`, `internal → border` has weight `1`.

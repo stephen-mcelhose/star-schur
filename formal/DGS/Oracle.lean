@@ -1,6 +1,6 @@
 /-
 Executable exact algebraic oracle (`lake exe dgs-oracle`) for differential testing
-against Go (`go/reducer/lean_oracle_test.go`) and Python.
+against Go (`reducer/lean_oracle_test.go`) and Python.
 
 Reads a JSON graph request from stdin using exact integer fractions (`num / den`),
 optional composite fields (`num2 / den2`, `nums / dens`), or `tokens : Array Nat` so
@@ -187,7 +187,7 @@ def matrixToJson {α : Type} (capturingCount : Nat) (grid : Array (Array α))
       cellToJson (readCell zero grid i j)).toArray)
   Json.mkObj [("values", Json.arr rows.toArray)]
 
--- ---- Convergence guards matching `go/reducer/guards.go` ----
+-- ---- Convergence guards matching `reducer/guards.go` ----
 
 def checkTropicalScalar (a : DGS.TropicalMinPlusValue) : Except String Unit :=
   match a with

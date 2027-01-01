@@ -8,7 +8,7 @@ import "math"
 //   - WeightedValue is the probability-weighted expectation accumulator (initialized
 //     on an edge with transition probability p and step value v as p * v).
 //
-// ExpectationValue is comparable, so it works directly with go/reducer/compose.go
+// ExpectationValue is comparable, so it works directly with reducer/compose.go
 // lifting helpers and ReduceSemiringAcrossSubdomains.
 type ExpectationValue struct {
 	Probability   float64

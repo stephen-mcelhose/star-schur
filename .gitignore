@@ -1,5 +1,6 @@
-# Local agent shadow directory
-.agents/
+# Local agent shadow directory (keep versioned repo skills)
+.agents/*
+!.agents/skills/
 
 # Lean 4 / Lake build artifacts
 formal/.lake/

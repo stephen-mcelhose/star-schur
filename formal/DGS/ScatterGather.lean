@@ -1,7 +1,7 @@
 /-
 Certifies:
-  - `go/reducer/semiring_scatter.go` (`ReduceSemiringAcrossSubdomains`)
-  - `go/reducer/reducer.go` (`ReduceAcrossSubdomains`, `AuditSubdomainBoundaries`)
+  - `reducer/semiring_scatter.go` (`ReduceSemiringAcrossSubdomains`)
+  - `reducer/reducer.go` (`ReduceAcrossSubdomains`, `AuditSubdomainBoundaries`)
   - `docs/falsifiable-claims.md` (`C-08`)
 
 Proves:
@@ -159,7 +159,7 @@ theorem backdoor_edge_breaks_scatter_gather_counterexample :
   simp
 
 /--
-Certifies `T-12` (`go/streaming/coordinator.go:ApplyDelta` over `SubtractiveSemiring[T]`):
+Certifies `T-12` (`streaming/coordinator.go:ApplyDelta` over `SubtractiveSemiring[T]`):
 Updating one subdomain's boundary contribution from `V1` to `V1New` via incremental delta
 `(A + V1 + V2) + (V1New - V1)` equals a full exact re-sum `A + V1New + V2` over any `Ring R`.
 -/

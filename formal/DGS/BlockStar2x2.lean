@@ -1,6 +1,6 @@
 /-
 Certifies:
-  - `go/semiring/schur.go` (`Star2x2[T]`)
+  - `semiring/schur.go` (`Star2x2[T]`)
   - `src/dgs/solvers/sql_semiring.py` (`_eliminate_2x2`)
   - `docs/math-toolbox.md` (`T-04`) and `docs/falsifiable-claims.md` (`C-12`)
 
@@ -47,7 +47,7 @@ def matrixTimes2x2 {α : Type u} (s : StarSemiring α) (a b : Matrix2x2 α) : Ma
 /--
 Classical math: **Lehmann–Conway 2×2 Block Kleene-Star / Schur-Complement Matrix Closure**
 (non-idempotent, non-commutative).
-Exact 2×2 Kleene-star closure matching `go/semiring/schur.go:Star2x2`:
+Exact 2×2 Kleene-star closure matching `semiring/schur.go:Star2x2`:
   star11 = d11*
   loop00 = d00 ⊕ d01 ⊗ star11 ⊗ d10
   s00    = loop00*
