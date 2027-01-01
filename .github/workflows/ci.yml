@@ -23,3 +23,12 @@ jobs:
 
       - name: Run prose, formal-sync, catalog-check, and Go race-checked tests
         run: make check
+
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@v7
+        with:
+          version: v2.1
+          args: ./...
+
+      - name: Verify runnable RFC 2119 spec generation
+        run: make specs SPEC_DIR=/tmp/star-schur-specs

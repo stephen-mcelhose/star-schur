@@ -137,6 +137,55 @@ func attachPivotNodes(err error, p0ID, p1ID graph.NodeID, isPair bool) error {
 	return err
 }
 
+func checkDualDerivative[T any](
+	checkDerivative func(d T) error,
+	v T,
+	p0ID, p1ID graph.NodeID,
+	includeSecond bool,
+) error {
+	if checkDerivative == nil {
+		return nil
+	}
+	if err := checkDerivative(v); err != nil {
+		return attachPivotNodes(err, p0ID, p1ID, includeSecond)
+	}
+	return nil
+}
+
+func checkDualPairDerivatives[T any](
+	checkDerivative func(d T) error,
+	p0ID, p1ID graph.NodeID,
+	d00, d01, d10, d11 T,
+) error {
+	if err := checkDualDerivative(checkDerivative, d00, p0ID, p1ID, false); err != nil {
+		return err
+	}
+	if err := checkDualDerivative(checkDerivative, d11, p1ID, p0ID, false); err != nil {
+		return err
+	}
+	if err := checkDualDerivative(checkDerivative, d01, p0ID, p1ID, true); err != nil {
+		return err
+	}
+	return checkDualDerivative(checkDerivative, d10, p0ID, p1ID, true)
+}
+
+func checkVectorDual4Derivatives[T any](
+	checkDerivative func(d T) error,
+	vals [4]T,
+	p0ID, p1ID graph.NodeID,
+	includeSecond bool,
+) error {
+	if checkDerivative == nil {
+		return nil
+	}
+	for i := range 4 {
+		if err := checkDerivative(vals[i]); err != nil {
+			return attachPivotNodes(err, p0ID, p1ID, includeSecond)
+		}
+	}
+	return nil
+}
+
 // DualGuard lifts any base primaryGuard and derivative-domain validator into a
 // zero-allocation (happy path) SemiringGuard for DualValue[T]. checkDerivative may
 // be nil when the derivative channel has no domain restrictions (e.g., Dual[bool]).
@@ -144,54 +193,25 @@ func DualGuard[T comparable](
 	primaryGuard SemiringGuard[T],
 	checkDerivative func(d T) error,
 ) SemiringGuard[semiring.DualValue[T]] {
+	primaryGuard = normalizeSemiringGuard(primaryGuard)
 	return SemiringGuard[semiring.DualValue[T]]{
 		CheckEdge: func(src, dst graph.NodeID, w semiring.DualValue[T]) error {
-			if primaryGuard.CheckEdge != nil {
-				if err := primaryGuard.CheckEdge(src, dst, w.Primary); err != nil {
-					return err
-				}
+			if err := primaryGuard.CheckEdge(src, dst, w.Primary); err != nil {
+				return err
 			}
-			if checkDerivative != nil {
-				if err := checkDerivative(w.Derivative); err != nil {
-					return attachPivotNodes(err, src, dst, src != dst)
-				}
-			}
-			return nil
+			return checkDualDerivative(checkDerivative, w.Derivative, src, dst, src != dst)
 		},
 		CheckPair: func(p0ID, p1ID graph.NodeID, p00, p01, p10, p11 semiring.DualValue[T]) error {
-			if primaryGuard.CheckPair != nil {
-				if err := primaryGuard.CheckPair(p0ID, p1ID, p00.Primary, p01.Primary, p10.Primary, p11.Primary); err != nil {
-					return err
-				}
+			if err := primaryGuard.CheckPair(p0ID, p1ID, p00.Primary, p01.Primary, p10.Primary, p11.Primary); err != nil {
+				return err
 			}
-			if checkDerivative != nil {
-				if err := checkDerivative(p00.Derivative); err != nil {
-					return attachPivotNodes(err, p0ID, p1ID, false)
-				}
-				if err := checkDerivative(p11.Derivative); err != nil {
-					return attachPivotNodes(err, p1ID, p0ID, false)
-				}
-				if err := checkDerivative(p01.Derivative); err != nil {
-					return attachPivotNodes(err, p0ID, p1ID, true)
-				}
-				if err := checkDerivative(p10.Derivative); err != nil {
-					return attachPivotNodes(err, p0ID, p1ID, true)
-				}
-			}
-			return nil
+			return checkDualPairDerivatives(checkDerivative, p0ID, p1ID, p00.Derivative, p01.Derivative, p10.Derivative, p11.Derivative)
 		},
 		CheckScalar: func(p0ID graph.NodeID, p00 semiring.DualValue[T]) error {
-			if primaryGuard.CheckScalar != nil {
-				if err := primaryGuard.CheckScalar(p0ID, p00.Primary); err != nil {
-					return err
-				}
+			if err := primaryGuard.CheckScalar(p0ID, p00.Primary); err != nil {
+				return err
 			}
-			if checkDerivative != nil {
-				if err := checkDerivative(p00.Derivative); err != nil {
-					return attachPivotNodes(err, p0ID, p0ID, false)
-				}
-			}
-			return nil
+			return checkDualDerivative(checkDerivative, p00.Derivative, p0ID, p0ID, false)
 		},
 	}
 }
@@ -202,60 +222,33 @@ func VectorDual4Guard[T comparable](
 	primaryGuard SemiringGuard[T],
 	checkDerivative func(d T) error,
 ) SemiringGuard[semiring.VectorDual4Value[T]] {
+	primaryGuard = normalizeSemiringGuard(primaryGuard)
 	return SemiringGuard[semiring.VectorDual4Value[T]]{
 		CheckEdge: func(src, dst graph.NodeID, w semiring.VectorDual4Value[T]) error {
-			if primaryGuard.CheckEdge != nil {
-				if err := primaryGuard.CheckEdge(src, dst, w.Primary); err != nil {
-					return err
-				}
+			if err := primaryGuard.CheckEdge(src, dst, w.Primary); err != nil {
+				return err
 			}
-			if checkDerivative != nil {
-				for i := range 4 {
-					if err := checkDerivative(w.Derivatives[i]); err != nil {
-						return attachPivotNodes(err, src, dst, src != dst)
-					}
-				}
-			}
-			return nil
+			return checkVectorDual4Derivatives(checkDerivative, w.Derivatives, src, dst, src != dst)
 		},
 		CheckPair: func(p0ID, p1ID graph.NodeID, p00, p01, p10, p11 semiring.VectorDual4Value[T]) error {
-			if primaryGuard.CheckPair != nil {
-				if err := primaryGuard.CheckPair(p0ID, p1ID, p00.Primary, p01.Primary, p10.Primary, p11.Primary); err != nil {
-					return err
-				}
+			if err := primaryGuard.CheckPair(p0ID, p1ID, p00.Primary, p01.Primary, p10.Primary, p11.Primary); err != nil {
+				return err
 			}
-			if checkDerivative != nil {
-				for i := range 4 {
-					if err := checkDerivative(p00.Derivatives[i]); err != nil {
-						return attachPivotNodes(err, p0ID, p1ID, false)
-					}
-					if err := checkDerivative(p11.Derivatives[i]); err != nil {
-						return attachPivotNodes(err, p1ID, p0ID, false)
-					}
-					if err := checkDerivative(p01.Derivatives[i]); err != nil {
-						return attachPivotNodes(err, p0ID, p1ID, true)
-					}
-					if err := checkDerivative(p10.Derivatives[i]); err != nil {
-						return attachPivotNodes(err, p0ID, p1ID, true)
-					}
+			for i := range 4 {
+				if err := checkDualPairDerivatives(
+					checkDerivative, p0ID, p1ID,
+					p00.Derivatives[i], p01.Derivatives[i], p10.Derivatives[i], p11.Derivatives[i],
+				); err != nil {
+					return err
 				}
 			}
 			return nil
 		},
 		CheckScalar: func(p0ID graph.NodeID, p00 semiring.VectorDual4Value[T]) error {
-			if primaryGuard.CheckScalar != nil {
-				if err := primaryGuard.CheckScalar(p0ID, p00.Primary); err != nil {
-					return err
-				}
+			if err := primaryGuard.CheckScalar(p0ID, p00.Primary); err != nil {
+				return err
 			}
-			if checkDerivative != nil {
-				for i := range 4 {
-					if err := checkDerivative(p00.Derivatives[i]); err != nil {
-						return attachPivotNodes(err, p0ID, p0ID, false)
-					}
-				}
-			}
-			return nil
+			return checkVectorDual4Derivatives(checkDerivative, p00.Derivatives, p0ID, p0ID, false)
 		},
 	}
 }
@@ -532,35 +525,41 @@ func checkLogScalarPivot(p0ID graph.NodeID, p00 float64) error {
 	return nil
 }
 
+func checkExpectationDiagEntry(nodeID graph.NodeID, v semiring.ExpectationValue) error {
+	if !(0.0 <= v.Probability && v.Probability < 1.0) {
+		return &CycleHazardError{Domain: guardDomainExpectation, PivotNodes: []graph.NodeID{nodeID}, CycleWeight: v.Probability}
+	}
+	if !(v.WeightedValue-v.WeightedValue == 0.0) {
+		return &CycleHazardError{Domain: guardDomainExpectation, PivotNodes: []graph.NodeID{nodeID}, CycleWeight: v.WeightedValue}
+	}
+	return nil
+}
+
+func checkExpectationOffDiagEntry(p0ID, p1ID graph.NodeID, v semiring.ExpectationValue) error {
+	if !(0.0 <= v.Probability) {
+		return &CycleHazardError{Domain: guardDomainExpectation, PivotNodes: []graph.NodeID{p0ID, p1ID}, CycleWeight: v.Probability}
+	}
+	if !(v.WeightedValue-v.WeightedValue == 0.0) {
+		return &CycleHazardError{Domain: guardDomainExpectation, PivotNodes: []graph.NodeID{p0ID, p1ID}, CycleWeight: v.WeightedValue}
+	}
+	return nil
+}
+
 func checkExpectationPivotPair(
 	p0ID, p1ID graph.NodeID,
 	p00, p01, p10, p11 semiring.ExpectationValue,
 ) error {
-	// IEEE-754: x - x == 0.0 is true iff x is finite (rejects NaN and ±Inf).
-	// Check Probability and WeightedValue separately so CycleWeight reports the offending value.
-	if !(0.0 <= p00.Probability && p00.Probability < 1.0) {
-		return &CycleHazardError{Domain: guardDomainExpectation, PivotNodes: []graph.NodeID{p0ID}, CycleWeight: p00.Probability}
+	if err := checkExpectationDiagEntry(p0ID, p00); err != nil {
+		return err
 	}
-	if !(p00.WeightedValue-p00.WeightedValue == 0.0) {
-		return &CycleHazardError{Domain: guardDomainExpectation, PivotNodes: []graph.NodeID{p0ID}, CycleWeight: p00.WeightedValue}
+	if err := checkExpectationDiagEntry(p1ID, p11); err != nil {
+		return err
 	}
-	if !(0.0 <= p11.Probability && p11.Probability < 1.0) {
-		return &CycleHazardError{Domain: guardDomainExpectation, PivotNodes: []graph.NodeID{p1ID}, CycleWeight: p11.Probability}
+	if err := checkExpectationOffDiagEntry(p0ID, p1ID, p01); err != nil {
+		return err
 	}
-	if !(p11.WeightedValue-p11.WeightedValue == 0.0) {
-		return &CycleHazardError{Domain: guardDomainExpectation, PivotNodes: []graph.NodeID{p1ID}, CycleWeight: p11.WeightedValue}
-	}
-	if !(0.0 <= p01.Probability) {
-		return &CycleHazardError{Domain: guardDomainExpectation, PivotNodes: []graph.NodeID{p0ID, p1ID}, CycleWeight: p01.Probability}
-	}
-	if !(p01.WeightedValue-p01.WeightedValue == 0.0) {
-		return &CycleHazardError{Domain: guardDomainExpectation, PivotNodes: []graph.NodeID{p0ID, p1ID}, CycleWeight: p01.WeightedValue}
-	}
-	if !(0.0 <= p10.Probability) {
-		return &CycleHazardError{Domain: guardDomainExpectation, PivotNodes: []graph.NodeID{p0ID, p1ID}, CycleWeight: p10.Probability}
-	}
-	if !(p10.WeightedValue-p10.WeightedValue == 0.0) {
-		return &CycleHazardError{Domain: guardDomainExpectation, PivotNodes: []graph.NodeID{p0ID, p1ID}, CycleWeight: p10.WeightedValue}
+	if err := checkExpectationOffDiagEntry(p0ID, p1ID, p10); err != nil {
+		return err
 	}
 	loop00Prob := p00.Probability + p01.Probability*(1.0/(1.0-p11.Probability))*p10.Probability
 	if !(loop00Prob < 1.0) {
