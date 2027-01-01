@@ -235,3 +235,113 @@ func ExampleLexicographic() {
 	// Output:
 	// Selected fare: $280, Legs: 1
 }
+
+// 13. Divisibility: Multi-Rate Clock Synchronization (gcd / lcm)
+func ExampleDivisibility() {
+	clockSync := semiring.Divisibility{}
+
+	// Serial pipeline A: 12ms sensor -> 18ms DSP (hyperperiod = lcm(12, 18) = 36ms)
+	pipelineAPeriod := clockSync.Times(12, 18)
+
+	// Serial pipeline B: 24ms camera -> 12ms encoder (hyperperiod = lcm(24, 12) = 24ms)
+	pipelineBPeriod := clockSync.Times(24, 12)
+
+	// Parallel common base clock resolution: gcd(36, 24) = 12ms
+	baseClockMs := clockSync.Plus(pipelineAPeriod, pipelineBPeriod)
+
+	fmt.Printf("Pipeline A: %dms, Pipeline B: %dms, Base clock: %dms\n",
+		pipelineAPeriod, pipelineBPeriod, baseClockMs)
+	// Output:
+	// Pipeline A: 36ms, Pipeline B: 24ms, Base clock: 12ms
+}
+
+// 14. DualDivisibility: Simultaneous Barrier-Join Hyperperiod (lcm / gcd)
+func ExampleDualDivisibility() {
+	barrierJoin := semiring.DualDivisibility{}
+
+	// Parallel tasks joining at a barrier must wait for their combined hyperperiod:
+	// lcm(12ms, 18ms) = 36ms
+	joinHyperperiodMs := barrierJoin.Plus(12, 18)
+
+	fmt.Printf("Barrier join hyperperiod: %dms\n", joinHyperperiodMs)
+	// Output:
+	// Barrier join hyperperiod: 36ms
+}
+
+// 15. Expectation: Single-Pass Absorption Probability and Expected Latency
+func ExampleExpectation() {
+	expectationRig := semiring.Expectation{}
+
+	// Retry loop on a worker: 20% retry chance costing 15ms per retry,
+	// followed by an 80% success exit costing 10ms.
+	retryLoop := expectationRig.Star(semiring.NewExpectationEdge(0.20, 15.0))
+	successExit := semiring.NewExpectationEdge(0.80, 10.0)
+	totalOutcome := expectationRig.Times(retryLoop, successExit)
+
+	fmt.Printf("Success probability: %.2f, Expected latency: %.2fms\n",
+		totalOutcome.Probability, totalOutcome.ConditionalMean())
+	// Output:
+	// Success probability: 1.00, Expected latency: 13.75ms
+}
+
+// 16. Dual: Forward-Mode Sensitivity Over a Base Star-Semiring
+func ExampleDual() {
+	dualRig, err := semiring.NewDual(semiring.LinearField{})
+	if err != nil {
+		panic(err)
+	}
+
+	// Feedback loop gain a = 0.5 with unit sensitivity seed da/da = 1.0:
+	// Star(0.5 + 1.0*ε) = 1/(1-0.5) + 1/(1-0.5)^2 * ε = 2.0 + 4.0*ε
+	loopSensitivity := dualRig.Star(semiring.DualValue[float64]{
+		Primary:    0.5,
+		Derivative: 1.0,
+	})
+
+	fmt.Printf("Gain: %.1f, d(Gain)/da: %.1f\n", loopSensitivity.Primary, loopSensitivity.Derivative)
+	// Output:
+	// Gain: 2.0, d(Gain)/da: 4.0
+}
+
+// 17. VectorDual4: Four Coupled Channels Sharing One Star Evaluation
+func ExampleVectorDual4() {
+	vectorDual, err := semiring.NewVectorDual4(semiring.SumProduct{})
+	if err != nil {
+		panic(err)
+	}
+
+	// Edge with probability 0.5 carrying 4 weighted metrics:
+	// [latency=10ms, hops=1, cost=$2, tokens=100]
+	retryEdge := semiring.VectorDual4Value[float64]{
+		Primary:     0.5,
+		Derivatives: [4]float64{0.5 * 10.0, 0.5 * 1.0, 0.5 * 2.0, 0.5 * 100.0},
+	}
+	closure := vectorDual.Star(retryEdge)
+
+	// Conditional expected value per channel over the loop = Derivative[i] / Primary
+	fmt.Printf("Weight: %.1f | E[latency]=%.0fms E[hops]=%.0f E[cost]=$%.0f E[tokens]=%.0f\n",
+		closure.Primary,
+		closure.Derivatives[0]/closure.Primary,
+		closure.Derivatives[1]/closure.Primary,
+		closure.Derivatives[2]/closure.Primary,
+		closure.Derivatives[3]/closure.Primary,
+	)
+	// Output:
+	// Weight: 2.0 | E[latency]=10ms E[hops]=1 E[cost]=$2 E[tokens]=100
+}
+
+// 18. SecondOrderExpectation: Single-Pass Mean and Variance Across a Retry Loop
+func ExampleSecondOrderExpectation() {
+	secondOrder := semiring.SecondOrderExpectation{}
+
+	// Geometric retry loop: 50% retry (10ms) + 50% exit (0ms).
+	// Number of retries ~ Geometric(p=0.5) => mean = 1 retry (10ms), variance = 2 retries^2 (200ms^2).
+	retryClosure := secondOrder.Star(semiring.NewSecondOrderEdge(0.5, 10.0, 10.0))
+	exitEdge := semiring.NewSecondOrderEdge(0.5, 0.0, 0.0)
+	outcome := secondOrder.Times(retryClosure, exitEdge)
+
+	fmt.Printf("Prob: %.2f, Mean: %.1fms, Variance: %.1fms^2\n",
+		outcome.Probability(), outcome.MeanFirst(), outcome.Variance())
+	// Output:
+	// Prob: 1.00, Mean: 10.0ms, Variance: 200.0ms^2
+}

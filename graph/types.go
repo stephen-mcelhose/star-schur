@@ -54,7 +54,7 @@ type Edge struct {
 	Weight     float64
 }
 
-// CapturingStates is the ordered list of expert-defined observable boundary nodes
+// CapturingStates is the ordered list of observable boundary nodes
 // retained after internal states are eliminated.
 type CapturingStates []NodeID
 

@@ -8,7 +8,7 @@
 
 The paper's core bet is **problem-space reduction before inference**:
 
-1. **Expert-defined Observable / Capturing States ($X$, $|X| \le 12$):** Rather than letting an automated partitioner discover separators on arbitrary graphs, a domain expert defines the observable boundary states and re-models the system if $|X|$ grows too large.
+1. **Caller-defined Observable / Capturing States ($X$, modeling guideline $|X| \le 12$):** Rather than letting an automated partitioner discover separators on arbitrary graphs, the caller or modeler defines the observable boundary states (keeping $|X|$ small, e.g. $\le 12$, so dense $M \times M$ boundary matrices stay lightweight).
 2. **Eliminate Internal States ($Y$) Algebraically:** Marginalize $Y$ once per window into an $M \times M$ reduced operator $\mathbf{S}$ over $X$.
 3. **Run Detectors Only on $X$:** Downstream decoders (Viterbi, HMM, RLS, GP-MPC) operate on the tiny $M \times M$ reduced space instead of $N \times N$.
 
