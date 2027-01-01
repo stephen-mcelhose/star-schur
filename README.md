@@ -65,19 +65,18 @@ func main() {
 >
 > | Entry Point | When to Use |
 > |---|---|
-> | `reducer.Solver[T, R]` | Any of the 13 base rigs + 4 combinators (`semiring/`); pair cycle-sensitive rigs with `reducer.*Guard()` (`reducer/guards.go`). Set `g.Subdomains` for automatic parallel vertex-separator scatter-gather. |
-> | `reducer.StateReducer` | Conditioned `float64` linear Schur complements (Laplacian / SPD equilibrium $A - B D^{-1} C$, Markov absorbing chains, DAGs) with scale-invariant 2×2 Frobenius conditioning ($\kappa_F$). |
+> | `reducer.Solver[T, R]` | Any of the 13 base rigs + 4 combinators ([`semiring/README.md`](semiring/README.md)); pair cycle- or overflow-sensitive rigs with `reducer.*Guard()` ([`reducer/guards.go`](reducer/guards.go)). Set `g.Subdomains` for automatic parallel scatter-gather across isolated subdomains ([`T-05`](docs/math-toolbox.md)). |
+> | `reducer.StateReducer` | Real-valued (`float64`) linear Schur complements (Laplacian / SPD equilibrium $A - B D^{-1} C$, Markov absorbing chains, DAGs) when you need automatic rejection of near-singular or poorly scaled 2×2 pivots ([scale-invariant Frobenius conditioning $\kappa_F$, `T-01`](docs/math-toolbox.md)). |
 > | `streaming.SubdomainWorker` + `BoundaryCoordinator` | Live graphs where edge weights mutate incrementally and only affected subdomains should be re-reduced ($O(M^2)$ gather). |
 
-## Runnable Examples
+## Documentation & Runnable Examples
 
-All examples are CI-verified Go `Example*` tests (also rendered on [pkg.go.dev](https://pkg.go.dev/github.com/stephen-mcelhose/star-schur)):
-
-- **Graph construction & queries:** [`graph/example_test.go`](graph/example_test.go)
-- **All 13 base rigs & 4 combinators:** [`semiring/example_semirings_test.go`](semiring/example_semirings_test.go)
-- **Linear Schur, scatter-gather, hierarchical composition & tracing:** [`reducer/example_test.go`](reducer/example_test.go)
-- **Incremental streaming worker & coordinator:** [`streaming/example_test.go`](streaming/example_test.go)
-- **Thin domain-wrapper guide:** [`docs/bring-your-own-graph.md`](docs/bring-your-own-graph.md)
+- **Semiring reference cards (axioms, hazards, guards, DOIs):** [`docs/semiring-catalog/README.md`](docs/semiring-catalog/README.md) and [`semiring/README.md`](semiring/README.md)
+- **Numerical tricks & conditioning ($\kappa_F$, $I-W$ shift, 2×2 Kleene star):** [`docs/math-toolbox.md`](docs/math-toolbox.md)
+- **Mathematical foundation & falsifiable claims:** [`docs/paper.md`](docs/paper.md) and [`docs/falsifiable-claims.md`](docs/falsifiable-claims.md)
+- **Lean 4 proofs & exact differential oracle:** [`formal/README.md`](formal/README.md)
+- **Build a thin domain wrapper for your own graph:** [`docs/bring-your-own-graph.md`](docs/bring-your-own-graph.md)
+- **CI-verified Go `Example*` tests** (also rendered on [pkg.go.dev](https://pkg.go.dev/github.com/stephen-mcelhose/star-schur)): [`graph/example_test.go`](graph/example_test.go), [`semiring/example_semirings_test.go`](semiring/example_semirings_test.go), [`reducer/example_test.go`](reducer/example_test.go), [`streaming/example_test.go`](streaming/example_test.go)
 
 ## Packages
 
@@ -85,7 +84,7 @@ All examples are CI-verified Go `Example*` tests (also rendered on [pkg.go.dev](
 |---|---|
 | [`graph/`](graph/) | Core graph types (`NodeID`, `SubdomainID`, `CapturingStates`, `Edge`, `OperatorFamily`), weighted Laplacian builder (`BuildWeightedLaplacian`), and boundary/separator types |
 | [`semiring/`](semiring/) | `Semiring[T]` interface, 2×2 block `Star2x2`, 13 base rigs & 4 combinators (`NewProduct`, `NewLexicographic`, `NewDual`, `NewVectorDual4`), and [`semiring/README.md`](semiring/README.md) |
-| [`reducer/`](reducer/) | `StateReducer` (scale-invariant Frobenius conditioning $\kappa_F$, 2×2 + 1×1 Schur reduction), generic `Solver[T, R]`, vertex-separator parallel scatter-gather (`ReduceSemiringAcrossSubdomains`), `MergeSemiringReductions`, and `SemiringGuard[T]` hazard guards |
+| [`reducer/`](reducer/) | `StateReducer` (near-singular pivot rejection via [$\kappa_F$ conditioning](docs/math-toolbox.md), 2×2 + 1×1 Schur reduction), generic `Solver[T, R]`, vertex-separator parallel scatter-gather (`ReduceSemiringAcrossSubdomains`), `MergeSemiringReductions`, and `SemiringGuard[T]` hazard guards |
 | [`streaming/`](streaming/) | Incremental `SubdomainWorker[T]` + deterministic sorted-gather `BoundaryCoordinator[T]` ($O(M^2)$ boundary delta updates) |
 | [`formal/`](formal/README.md) | Lean 4 + Mathlib proofs (`formal/DGS/*.lean`) and 17-rig exact differential oracle (`formal/DGS/Oracle.lean`) |
 
