@@ -4,17 +4,19 @@ Go library for **generalized Schur-complement and Kleene-star semiring state red
 
 Given a weighted directed graph partitioned into **capturing (boundary) states** $X$ and **interior states** $Y$, `star-schur` eliminates $Y$ via exact 2×2 block Kleene-star / Schur-complement reduction to produce the equivalent $M \times M$ boundary operator on $X$:
 
-$$S = A + B \otimes D^{*} \otimes C$$
+$$S = A \oplus B \otimes D^{*} \otimes C$$
+
+*(For `LinearField` equilibrium / Laplacian operators, `StateReducer` applies the Fundamental Form shift $M = I - W$ so $S = A - B D^{-1} C$.)*
 
 - **Minimal runtime dependencies:** Go stdlib + `golang.org/x/sync` only.
 - **13 base rigs + 4 composable combinators (`semiring/`):** `LinearField`, `TropicalMinPlus`, `TropicalMaxPlus`, `Bottleneck`, `SumProduct`, `MaxProduct`, `Log`, `Boolean`, `Divisibility`, `DualDivisibility`, `Regexp`, `Provenance`, `ShortLex`, composed via `Product`, `Lexicographic`, `Dual`, and `VectorDual4` (plus specialized `Expectation` / `SecondOrderExpectation` dual aliases) — each documented in [`docs/semiring-catalog/`](docs/semiring-catalog/README.md).
 - **Lean 4 algebraic proofs + differential oracle (`formal/`):** 42 machine-checked theorems (`0 sorry`) over exact algebraic models (`ℚ`, `ℕ`, `Bool`, abstract `StarSemiring`/`ConwayStarSemiring`) certifying 2×2 Kleene-star unfolding, elimination-order invariance, vertex-separator scatter-gather, Meyer stochastic complement, Kron reduction, Gaussian precision-block Schur inverse, streaming delta equivalence, and dual-number sensitivity. Go `float64` implementations are differentially tested against an exact 17-rig Lean 4 executable oracle (`dgs-oracle`) via `pgregory.net/rapid` (IEEE-754 floating-point rounding itself is validated empirically via property tests, not proved in Lean 4).
-- **Vertex-separator scatter-gather & streaming (`reducer/`, `streaming/`):** decompose graphs into bounded local boxes ($\le 12$ direct children per box), eliminate each subdomain independently in parallel, and re-fold only modified subdomains in $O(M^2)$ via `BoundaryCoordinator`.
+- **Vertex-separator scatter-gather & streaming (`reducer/`, `streaming/`):** eliminate caller-partitioned subdomains independently in parallel using dense local working matrices (designed for small separators, e.g. $M \le 12$, where dense $O(M^2)$ beats sparse overhead), and re-fold only modified subdomains via `BoundaryCoordinator`.
 
 ## Install
 
 ```bash
-go get github.com/stephen-mcelhose/star-schur@v0.1.0
+go get github.com/stephen-mcelhose/star-schur@v0.3.0
 ```
 
 ## Packages
@@ -22,8 +24,8 @@ go get github.com/stephen-mcelhose/star-schur@v0.1.0
 | Package | Responsibility |
 |---|---|
 | [`graph/`](graph/) | Core graph types (`NodeID`, `SubdomainID`, `CapturingStates`, `Edge`, `OperatorFamily`), weighted Laplacian builder (`BuildWeightedLaplacian`), and boundary/separator types |
-| [`semiring/`](semiring/) | `StarSemiring[T]` interface, 2×2 block `Star2x2`, 19 concrete rigs & combinators (`NewProduct`, `NewLexicographic`, `NewDual`, `NewVectorDual4`), and [`semiring/README.md`](semiring/README.md) |
-| [`reducer/`](reducer/) | `StateReducer` (scale-invariant Frobenius conditioning $\kappa_F$, 2×2 + 1×1 Schur reduction), generic `Solver[T, S]`, vertex-separator parallel scatter-gather (`ReduceSemiringAcrossSubdomains`), `ComposeBoundaryGraphs`, and `SemiringGuard[T]` hazard guards |
+| [`semiring/`](semiring/) | `Semiring[T]` interface, 2×2 block `Star2x2`, 13 base rigs & 4 combinators (`NewProduct`, `NewLexicographic`, `NewDual`, `NewVectorDual4`), and [`semiring/README.md`](semiring/README.md) |
+| [`reducer/`](reducer/) | `StateReducer` (scale-invariant Frobenius conditioning $\kappa_F$, 2×2 + 1×1 Schur reduction), generic `Solver[T, R]`, vertex-separator parallel scatter-gather (`ReduceSemiringAcrossSubdomains`), `MergeSemiringReductions`, and `SemiringGuard[T]` hazard guards |
 | [`streaming/`](streaming/) | Incremental `SubdomainWorker[T]` + deterministic sorted-gather `BoundaryCoordinator[T]` ($O(M^2)$ boundary delta updates) |
 | [`formal/`](formal/README.md) | Lean 4 + Mathlib proofs (`formal/DGS/*.lean`) and 17-rig exact differential oracle (`formal/DGS/Oracle.lean`) |
 

@@ -55,13 +55,13 @@ or package + `example_test.go`) plus a small `rapid` law test that:
    If a rule breaks associativity, distributivity, or loop convergence, flag it
    in plain English up front and suggest the closest valid alternative (such as
    `Expectation` for probability-weighted mean latency, or `TropicalMinPlus` for
-   fastest path). Then check `go/semiring/README.md` (19 built-in rigs,
-   including `TropicalMinPlus`, `TropicalMaxPlus`, `Bottleneck`, `LinearField`,
-   `MaxProduct`, `SumProduct`, `Expectation`, `Log`, `Boolean`, `Regexp`,
-   `Provenance`, `Divisibility`, `DualDivisibility`, `ShortLex`, `Product`,
-   `Lexicographic`, `Dual`, `VectorDual4`, and `SecondOrderExpectation`; construct
-   combinator rigs via `New*` / `MustNew*` so nil base rigs fail fast with
-   `ErrNilBaseSemiring`) and
+   fastest path). Then check `semiring/README.md` (13 base rigs + 4 composable
+   combinators, plus `Expectation` and `SecondOrderExpectation` dual aliases:
+   `TropicalMinPlus`, `TropicalMaxPlus`, `Bottleneck`, `LinearField`,
+   `MaxProduct`, `SumProduct`, `Log`, `Boolean`, `Regexp`, `Provenance`,
+   `Divisibility`, `DualDivisibility`, `ShortLex`, composed via `Product`,
+   `Lexicographic`, `Dual`, and `VectorDual4`; construct combinator rigs via
+   `New*` / `MustNew*` so nil base rigs fail fast with `ErrNilBaseSemiring`) and
    their matching `reducer.*Guard()` helpers before writing
    a custom `Semiring[T]`. Only define a custom rig if none fit.
 2. **Defines idiomatic Go domain types:** Meaningful type aliases/structs for my

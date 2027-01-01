@@ -7,7 +7,7 @@ SPEC_OUT_FLAG := $(if $(SPEC_DIR),--out-dir $(SPEC_DIR),)
 
 .PHONY: help check go-fmt go-fmt-check go-fix go-vet go-lint go-test go-doc go-check go-bench \
 	specs specs-graph specs-semiring specs-reducer specs-streaming \
-	prose-check formal-sync catalog-check catalog-links lean-install verify-formal
+	prose-check formal-sync catalog-check catalog-links lean-install verify-formal release
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -88,3 +88,32 @@ verify-formal: formal-sync ## Build Lean 4 proofs & dgs-oracle and run Go rapid 
 	DGS_REQUIRE_LEAN_ORACLE=1 go test -v -race -run TestLeanOracle ./reducer
 
 check: prose-check formal-sync catalog-check go-check ## Run prose, formal-sync, catalog-check, and Go race-checked tests
+
+# SemVer rules (https://semver.org/):
+#   - Pre-1.0 (v0.Y.Z): bump MINOR for new features or breaking API changes, PATCH for fixes/docs.
+#   - Post-1.0 (vX.Y.Z): bump MAJOR for breaking API changes, MINOR for backwards-compatible features, PATCH for fixes.
+release: ## Tag & publish a GitHub release (usage: make release VERSION=vX.Y.Z [DRY_RUN=1])
+	@set -euo pipefail; \
+	if [ -z "$${VERSION:-}" ] || ! echo "$$VERSION" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$$'; then \
+		latest="$$(git describe --tags --abbrev=0 2>/dev/null || echo 'v0.0.0')"; \
+		echo "Usage: make release VERSION=vX.Y.Z [DRY_RUN=1]" >&2; \
+		echo "Current latest tag: $$latest (SemVer rules: https://semver.org/)" >&2; \
+		echo "  Pre-1.0:  bump minor for features/breaking changes, patch for fixes/docs" >&2; \
+		echo "  Post-1.0: bump major for breaking, minor for features, patch for fixes" >&2; \
+		exit 1; \
+	fi; \
+	command -v gh >/dev/null 2>&1 || { echo "Missing 'gh' CLI" >&2; exit 1; }; \
+	branch="$$(git rev-parse --abbrev-ref HEAD)"; \
+	test "$$branch" = "main" || { echo "Refusing to release from branch '$$branch' (must be on 'main')" >&2; exit 1; }; \
+	test -z "$$(git status --porcelain)" || { echo "Working tree is dirty; commit or stash changes first" >&2; exit 1; }; \
+	git fetch origin main --tags --quiet; \
+	test "$$(git rev-parse HEAD)" = "$$(git rev-parse origin/main)" || { echo "Local 'main' is not synced with 'origin/main'" >&2; exit 1; }; \
+	! git rev-parse -q --verify "refs/tags/$$VERSION" >/dev/null || { echo "Tag '$$VERSION' already exists" >&2; exit 1; }; \
+	grep -q "star-schur@$$VERSION" README.md || { echo "README.md install snippet does not reference star-schur@$$VERSION" >&2; exit 1; }; \
+	$(MAKE) check; \
+	$(MAKE) go-lint; \
+	if [ "$${DRY_RUN:-0}" = "1" ]; then \
+		echo "[DRY_RUN] Ready to run: gh release create $$VERSION --target main --generate-notes --title $$VERSION"; \
+	else \
+		gh release create "$$VERSION" --target main --generate-notes --title "$$VERSION"; \
+	fi

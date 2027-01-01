@@ -5,7 +5,7 @@ Maintain **`star-schur`** as a minimal, MIT-licensed, formally verified Go + Lea
 
 ## Repo Layout
 - `graph/` — core graph types (`NodeID`, `SubdomainID`, `CapturingStates`, `Edge`, `OperatorFamily`), weighted Laplacian builder (`BuildWeightedLaplacian`), and separator types.
-- `semiring/` — `Semiring[T]` / `SubtractiveSemiring[T]` interfaces, 2×2 block `Star2x2`, 19 concrete rigs & combinators (`NewProduct`, `NewLexicographic`, `NewDual`, `NewVectorDual4`), and `semiring/README.md`.
+- `semiring/` — `Semiring[T]` / `SubtractiveSemiring[T]` interfaces, 2×2 block `Star2x2`, 13 base rigs & 4 composable combinators (`NewProduct`, `NewLexicographic`, `NewDual`, `NewVectorDual4`, plus `Expectation` / `SecondOrderExpectation` dual aliases), and `semiring/README.md`.
 - `reducer/` — `StateReducer` (scale-invariant Frobenius conditioning $\kappa_F$, 2×2 + 1×1 Schur reduction), generic `Solver[T, R]`, vertex-separator parallel scatter-gather (`ReduceSemiringAcrossSubdomains`), `MergeSemiringReductions`, and `SemiringGuard[T]` hazard guards.
 - `streaming/` — incremental `SubdomainWorker[T]` + deterministic sorted-gather `BoundaryCoordinator[T]` ($O(M^2)$ boundary delta updates).
 - `formal/` — Lean 4 + Mathlib compile-time algebraic proofs (`formal/DGS/*.lean`, 42 theorems, 0 `sorry`) and 17-rig exact differential oracle (`formal/DGS/Oracle.lean`).
