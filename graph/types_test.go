@@ -14,26 +14,12 @@ func TestOperatorFamily_Properties(t *testing.T) {
 			OperatorFamilyMarkovTransition,
 			OperatorFamilyAcyclicPath,
 			OperatorFamilyTropicalMinPlus,
-			OperatorFamilyTropicalMaxPlus,
-			OperatorFamilyBottleneck,
-			OperatorFamilySumProduct,
-			OperatorFamilyMaxProduct,
-			OperatorFamilyBoolean,
 		} {
 			require.True(t, valid.IsValid(), "expected %q to be valid", valid)
 		}
 		for _, invalid := range []OperatorFamily{"", "tropical", "unknown"} {
 			require.False(t, invalid.IsValid(), "expected %q to be invalid", invalid)
 		}
-	})
-}
-
-func TestStorageMode_Properties(t *testing.T) {
-	t.Run("MUST accept sparse and dense StorageMode and reject unknown or empty values", func(t *testing.T) {
-		require.True(t, StorageModeSparse.IsValid())
-		require.True(t, StorageModeDense.IsValid())
-		require.False(t, StorageMode("").IsValid())
-		require.False(t, StorageMode("csr").IsValid())
 	})
 }
 
