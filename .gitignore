@@ -1,0 +1,13 @@
+# Local agent shadow directory
+.agents/
+
+# Lean 4 / Lake build artifacts
+formal/.lake/
+
+# Python caches (for stdlib verification scripts)
+__pycache__/
+*.py[cod]
+
+# OS / editor noise
+.DS_Store
+*.swp

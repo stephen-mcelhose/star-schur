@@ -1,0 +1,45 @@
+# `star-schur`
+
+Formally verified Go + Lean 4 library for **generalized Schur-complement and Kleene-star semiring state reduction**.
+
+Given a weighted directed graph partitioned into **capturing (boundary) states** $X$ and **interior states** $Y$, `star-schur` eliminates $Y$ via exact 2×2 block Kleene-star / Schur-complement reduction to produce the equivalent $M \times M$ boundary operator on $X$:
+
+$$S = A + B \otimes D^{*} \otimes C$$
+
+- **Zero SQL, zero domain lock-in:** runtime dependencies are **Go stdlib + `golang.org/x/sync` only**.
+- **19 algebraic rigs (`semiring/`):** `LinearField`, `TropicalMinPlus`, `TropicalMaxPlus`, `Bottleneck`, `SumProduct`, `MaxProduct`, `Log`, `Boolean`, `Divisibility`, `Regexp`, `Provenance`, `Expectation`, `SecondOrderExpectation`, `ShortLex`, plus `Product`, `Lexicographic`, `Dual`, `VectorDual4`, and `DualLinearField` combinators — each documented in [`docs/semiring-catalog/`](docs/semiring-catalog/README.md).
+- **Lean 4 + Mathlib formal proofs (`formal/`):** 42 machine-checked theorems (`0 sorry`) certifying 2×2 Kleene-star unfolding, vertex-separator scatter-gather, Meyer stochastic complement, Kron reduction, Gaussian precision-block Schur inverse, streaming delta equivalence, and dual-number sensitivity — plus a 17-rig exact Lean oracle (`dgs-oracle`) differentially tested against Go via `pgregory.net/rapid`.
+- **Vertex-separator scatter-gather & streaming (`reducer/`, `streaming/`):** decompose graphs into bounded local boxes ($\le 12$ direct children per box), eliminate each subdomain independently in parallel, and re-fold only modified subdomains in $O(M^2)$ via `BoundaryCoordinator`.
+
+## Install
+
+```bash
+go get github.com/stephen-mcelhose/star-schur@v0.1.0
+```
+
+## Packages
+
+| Package | Responsibility |
+|---|---|
+| [`graph/`](graph/) | Core graph types (`NodeID`, `SubdomainID`, `CapturingStates`, `Edge`, `OperatorFamily`), weighted Laplacian builder (`BuildWeightedLaplacian`), and boundary/separator types |
+| [`semiring/`](semiring/) | `StarSemiring[T]` interface, 2×2 block `Star2x2`, 19 concrete rigs & combinators (`NewProduct`, `NewLexicographic`, `NewDual`, `NewVectorDual4`), and [`semiring/README.md`](semiring/README.md) |
+| [`reducer/`](reducer/) | `StateReducer` (scale-invariant Frobenius conditioning $\kappa_F$, 2×2 + 1×1 Schur reduction), generic `Solver[T, S]`, vertex-separator parallel scatter-gather (`ReduceSemiringAcrossSubdomains`), `ComposeBoundaryGraphs`, and `SemiringGuard[T]` hazard guards |
+| [`streaming/`](streaming/) | Incremental `SubdomainWorker[T]` + deterministic sorted-gather `BoundaryCoordinator[T]` ($O(M^2)$ boundary delta updates) |
+| [`formal/`](formal/README.md) | Lean 4 + Mathlib proofs (`formal/DGS/*.lean`) and 17-rig exact differential oracle (`formal/DGS/Oracle.lean`) |
+
+## Verification
+
+```bash
+make check          # prose-check + formal-sync + catalog-check + gofmt + go vet + go test -race ./...
+make verify-formal  # Lean 4 build + 17-rig Go <-> Lean rapid differential tests
+```
+
+## Domain Prose Read-Alouds
+
+- **Linear & Fundamental-Form Schur Reduction ([`StateReducer.ReduceToCapturingStates`](reducer/reducer.go#L72), [`StateReducer.ReduceAcrossSubdomains`](reducer/reducer.go#L140)):** Validate capturing states, build the dense working matrix, shift absorbing/DAG families into Fundamental Form ($M = I - W$), eliminate interior states in 2×2 pairs (with 1×1 tail) guarded by scale-invariant Frobenius conditioning $\kappa_F$, and recover the boundary operator (plus parallel vertex-separator scatter-gather across subdomains).
+- **Generic Star-Semiring Reduction & Composition ([`ReduceSemiringToCapturingStates`](reducer/semiring_scatter.go#L90), [`ReduceSemiringAcrossSubdomains`](reducer/semiring_scatter.go#L168), [`Solver.Reduce`](reducer/solver.go#L46), [`MergeSemiringReductions`](reducer/compose.go#L88)):** Verify vertex-separator isolation, scatter subdomain eliminations across goroutines using `Star2x2` + `SemiringGuard[T]`, gather boundary contributions via `semiring.Add`, and compose reduced boundary graphs hierarchically.
+- **Incremental Streaming Boundary Maintenance ([`SubdomainWorker.Ingest`](streaming/worker.go#L109), [`BoundaryCoordinator.ApplyDelta`](streaming/coordinator.go#L81), [`BoundaryCoordinator.Snapshot`](streaming/coordinator.go#L103)):** Maintain per-subdomain edge state, re-reduce only the affected subdomain on mutation, emit a sequenced `SubdomainDelta[T]`, and gather live boundary contributions in deterministic sorted `SubdomainID` order.
+
+## License
+
+[MIT](LICENSE)
