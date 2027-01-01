@@ -2,8 +2,8 @@
 
 ## Plain-English Operational Goal
 Optimizes a primary objective `A` first, and whenever two paths tie on `A`, breaks ties deterministically using a secondary semiring `B`:
-- **Primary + Secondary metric:** minimize Cost, break ties by fewest Hops (`routing.CostHopSolver`); maximize GoalGain, break ties by lowest Latency (`agent.GoalFitnessSolver`).
-- **Primary metric + Exact path trace:** pair `TropicalMinPlus`/`TropicalMaxPlus` with `ShortLex` to recover the exact winning sequence of stages/hops/states in one pass (`pipeline.CriticalPathTraceSolver`, `routing.ShortestRouteTraceSolver`, `agent.MinTokenTrajectorySolver`, `viterbi.NegLogMAPPathSolver`).
+- **Primary + Secondary metric:** minimize Cost, break ties by fewest Hops; maximize GoalGain, break ties by lowest Latency.
+- **Primary metric + Exact path trace:** pair `TropicalMinPlus`/`TropicalMaxPlus` with `ShortLex` to recover the exact winning sequence of stages/hops/states in one pass.
 
 ## Algebraic Contract & Preconditions
 | Property | Specification |

@@ -2,8 +2,8 @@
 
 ## Plain-English Operational Goal
 Carries first-order derivatives (automatic differentiation) or 4 simultaneous additive metrics through a **single** graph-reduction pass, avoiding repeated factorizations:
-- **`Dual[T]` (`a + bε`, $\varepsilon^2 = 0$):** Computes boundary value $f(x)$ and exact sensitivity $\partial f / \partial \theta$ in one pass (used by `kron.ReduceGridWithSensitivity`).
-- **`VectorDual4[T]` (`Primary` + `[4]T` tangent channels):** Computes primary probability/mass plus 4 simultaneous step metrics (e.g., latency, hops, token cost, surprisal) in one pass (`pipeline.MultiMetricPipelineSolver`, `agent.MultiMetricSolver`).
+- **`Dual[T]` (`a + bε`, $\varepsilon^2 = 0$):** Computes boundary value $f(x)$ and exact sensitivity $\partial f / \partial \theta$ in one pass.
+- **`VectorDual4[T]` (`Primary` + `[4]T` tangent channels):** Computes primary probability/mass plus 4 simultaneous step metrics (e.g., latency, hops, token cost, surprisal) in one pass.
 
 ## Algebraic Contract & Preconditions
 | Property | Specification |

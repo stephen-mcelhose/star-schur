@@ -2,7 +2,6 @@
 
 ## Plain-English Operational Goal
 Performs classical real-valued algebraic elimination over $(\mathbb{R}, +, \times)$ for linear equilibrium systems, electrical resistor/power-grid Kron reduction ($Y_{\text{red}} = Y_{XX} - Y_{XY} Y_{YY}^{-1} Y_{YX}$), and Gaussian precision-matrix marginalization.
-- **Domain solvers:** `kron.KronCircuitSolver` (plus `Dual(LinearField)` in `kron.LineSensitivitySolver`).
 
 ## Algebraic Contract & Preconditions
 | Property | Specification |
@@ -16,7 +15,7 @@ Performs classical real-valued algebraic elimination over $(\mathbb{R}, +, \time
 | **Guard / Precondition** | `LinearFieldGuard()`: finite weights, non-singular pivots ($1 - a \neq 0$, conditioned $2\times 2$ blocks). |
 
 ## Known Hazards & Numerical Traps
-- **Fundamental-Form sign shift:** Standard Schur complement is $S = A - B D^{-1} C$, whereas star-semiring elimination computes $A + B (I - D)^{-1} C$. Callers solving $S = A - B D^{-1} C$ must shift into Fundamental Form ($M = I - L$, negate off-diagonals) and recover after elimination (see downstream `go/domain/kron/sensitivity.go` and `reducer/leaves.go`).
+- **Fundamental-Form sign shift:** Standard Schur complement is $S = A - B D^{-1} C$, whereas star-semiring elimination computes $A + B (I - D)^{-1} C$. Callers solving $S = A - B D^{-1} C$ must shift into Fundamental Form ($M = I - L$, negate off-diagonals) and recover after elimination (see `reducer/leaves.go`).
 - **Floating-point cancellation & singular pivots:** Unlike non-negative rigs (`SumProduct`, `Tropical*`), signed `LinearField` allows destructive cancellation and singular interior submatrices (e.g., floating electrical islands with zero ground admittance).
 - **`0 * ±Inf` IEEE-754 annihilation:** Enforced to return `0.0` (never `NaN`) while propagating `NaN` inputs.
 
@@ -25,5 +24,5 @@ Performs classical real-valued algebraic elimination over $(\mathbb{R}, +, \time
 - Schur complement — https://en.wikipedia.org/wiki/Schur_complement
 
 ## Implementation & Verification
-- Go: `semiring/field.go`, `reducer/guards.go` (`LinearFieldGuard`), downstream `go/domain/kron/`
+- Go: `semiring/field.go`, `reducer/guards.go` (`LinearFieldGuard`)
 - Lean 4: `formal/DGS/SemiringCatalog.lean` (`exactRationalField`), `formal/DGS/FundamentalForm.lean` (`kron_reduction_preserves_zero_row_sums`) + `dgs-oracle` differential parity

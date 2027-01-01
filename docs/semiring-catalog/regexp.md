@@ -2,7 +2,6 @@
 
 ## Plain-English Operational Goal
 Summarizes **every** possible path between two boundary doors as a single regular expression (e.g., `a(b)*c`), implementing Kleene's theorem / Brzozowski-McCluskey state elimination directly inside the generic Schur reducer.
-- **Domain solvers:** `netkat.PathRegexSolver` (`netkat.SynthesizePathExpressions`).
 
 ## Algebraic Contract & Preconditions
 | Property | Specification |
@@ -13,7 +12,7 @@ Summarizes **every** possible path between two boundary doors as a single regula
 | **`Star` ($a^*$)** | `""` if $a \in \{\text{"∅"}, \text{""}\}$, else `"(a)*"` |
 | **Commutative / Idempotent?** | Commutative ($\oplus$) & idempotent ($\oplus$) modulo regular-language equivalence; **non-commutative** ($\otimes$) |
 | **Lean 4 Class** | Kleene algebra (modulo regular-language equivalence) |
-| **Guard / Precondition** | None — unconditionally terminates; `netkat.validateRuleLabels` rejects `"∅"` and regex metacharacters `\|()*` (while allowing `""` as an epsilon hop). |
+| **Guard / Precondition** | None — unconditionally terminates; callers must reject `"∅"` and regex metacharacters `\|()*` (while allowing `""` as an epsilon hop). |
 
 ## Known Hazards & Numerical Traps
 - **Expression blowup:** Exact regular expressions can grow exponentially ($O(4^n)$) on dense cyclic graphs. Keep `Regexp` for compact policy/firewall automata (`netkat`), or use `ShortLex` when only one shortest path is needed.
@@ -25,4 +24,4 @@ Summarizes **every** possible path between two boundary doors as a single regula
 - Anderson et al. (POPL 2014), *NetKAT: Semantic Foundations for Networks* — https://doi.org/10.1145/2535838.2535862
 
 ## Implementation & Verification
-- Go: `semiring/regexp.go`, downstream `go/domain/netkat/netkat.go`, downstream `go/domain/netkat/solvers.go`
+- Go: `semiring/regexp.go`

@@ -2,7 +2,6 @@
 
 ## Plain-English Operational Goal
 Preserves the exact symbolic formula showing *which combinations* of upstream edges, services, or citations contribute to each boundary connection (e.g., `(a · b) + c`), like a source-map for folded graphs.
-- **Domain solvers:** `pipeline.LineageSolver` (zero-value safe); planned citation-trail backbone for Knowledge Graph compilation (Issue `#91`).
 
 ## Algebraic Contract & Preconditions
 | Property | Specification |
@@ -24,4 +23,4 @@ Preserves the exact symbolic formula showing *which combinations* of upstream ed
 - Green, Karvounarakis & Tannen (PODS 2007), *Provenance Semirings* — https://doi.org/10.1145/1265530.1265535
 
 ## Implementation & Verification
-- Go: `semiring/provenance.go`, `streaming/streaming_test.go`, downstream `go/domain/pipeline/solvers.go`
+- Go: `semiring/provenance.go`, `streaming/streaming_test.go`

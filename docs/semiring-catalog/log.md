@@ -2,7 +2,6 @@
 
 ## Plain-English Operational Goal
 Computes exact total probability mass across all paths (the same answer as `SumProduct`), but in log-space so deep trellises and long chains never underflow IEEE-754 `float64` to `0.0`.
-- **Domain solvers:** `viterbi.LogForwardMarginalSolver` (`ReduceLogMarginals`).
 
 ## Algebraic Contract & Preconditions
 | Property | Specification |
@@ -26,4 +25,3 @@ Computes exact total probability mass across all paths (the same answer as `SumP
 
 ## Implementation & Verification
 - Go: `semiring/log.go`, `semiring/nan_guard_test.go`, `reducer/guards.go` (`LogGuard`)
-- Domain: downstream `go/domain/viterbi/viterbi.go`, downstream `go/domain/viterbi/solvers.go`

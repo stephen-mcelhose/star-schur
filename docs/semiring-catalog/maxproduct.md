@@ -2,7 +2,6 @@
 
 ## Plain-English Operational Goal
 Finds the single highest-probability path between boundary doors when edge success probabilities are independent: multiplies probabilities along a path ($\times$) and chooses the highest-likelihood alternative ($\max$).
-- **Domain solvers:** `routing.MostReliableRouteSolver`, `viterbi.MAPTrellisSolver`, `agent.MostLikelyTrajectorySolver`, `factor.MaxMarginalsSolver`.
 
 ## Algebraic Contract & Preconditions
 | Property | Specification |
@@ -16,7 +15,7 @@ Finds the single highest-probability path between boundary doors when edge succe
 | **Guard / Precondition** | `MaxProductGuard()`: edge probabilities in $[0, 1]$ (rejects $p < 0$, $p > 1$, `NaN`, `+Inf`). |
 
 ## Known Hazards & Numerical Traps
-- **Deep-path underflow:** Products of hundreds of probabilities underflow IEEE-754 `float64` below $10^{-308}$ to `0.0`. For long chains/trellises, switch to `TropicalMaxPlus` with $\ln p \le 0$ (`viterbi.LogMAPTrellisSolver`) or `TropicalMinPlus` with $-\ln p \ge 0$ (`viterbi.NegLogMAPPathSolver`).
+- **Deep-path underflow:** Products of hundreds of probabilities underflow IEEE-754 `float64` below $10^{-308}$ to `0.0`. For long chains/trellises, switch to `TropicalMaxPlus` with $\ln p \le 0$ or `TropicalMinPlus` with $-\ln p \ge 0$.
 - **Cycle gain $> 1$:** Any cycle with product $> 1$ diverges to `+Inf`; `MaxProductGuard` enforces $0 \le p \le 1$.
 - **Independence assumption:** Multiplying edge reliabilities assumes link failures are statistically independent.
 
@@ -25,6 +24,5 @@ Finds the single highest-probability path between boundary doors when edge succe
 - Kschischang, Frey & Loeliger (2001), *Factor Graphs and the Sum-Product Algorithm* — https://doi.org/10.1109/18.910572
 
 ## Implementation & Verification
-- Go: `semiring/maxproduct.go`, `reducer/guards.go` (`MaxProductGuard`), downstream `go/domain/viterbi/`
-- Python / SQLite: downstream `src/dgs/solvers/semirings.py`, downstream `src/dgs/solvers/sql_semiring.py`
+- Go: `semiring/maxproduct.go`, `reducer/guards.go` (`MaxProductGuard`)
 - Lean 4: `formal/DGS/SemiringCatalog.lean` (`maxProduct`)

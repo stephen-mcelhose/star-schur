@@ -2,7 +2,6 @@
 
 ## Plain-English Operational Goal
 Computes the maximum sustainable capacity of a single un-splittable stream between boundary doors: every path is capped by its narrowest link ($\min$), and parallel paths compete by taking the widest alternative ($\max$).
-- **Domain solvers:** `routing.WidestPathSolver`, `routing.MaxLinkSLASolver`, `pipeline.PipelineThroughputSolver` (all zero-value safe); Pass 1 of `ComputeMaxFlowSemiring` (downstream `learn/internal/maxflow/maxflow.go`).
 
 ## Algebraic Contract & Preconditions
 | Property | Specification |
@@ -16,7 +15,7 @@ Computes the maximum sustainable capacity of a single un-splittable stream betwe
 | **Guard / Precondition** | Unconditionally convergent for non-negative weights ($w \ge 0$); reject negative or `NaN` edge weights at public boundary. |
 
 ## Known Hazards & Numerical Traps
-- **Not splittable Max-Flow:** `Bottleneck` routes a *single* un-splittable stream. Splittable multi-path flow violates distributivity because pushing flow consumes residual capacity; see downstream `learn/internal/maxflow/` for the 2-pass `Bottleneck` + `ShortLex` residual loop.
+- **Not splittable Max-Flow:** `Bottleneck` routes a *single* un-splittable stream. Splittable multi-path flow violates distributivity because pushing flow consumes residual capacity — splittable max-flow requires an outer residual-augmentation loop (e.g., Edmonds–Karp over `ShortLex`).
 - **Not lexicographically left-distributive:** Pairing `Bottleneck` as primary in `Lexicographic[Bottleneck, B]` fails left-distributivity (`bottleneck_lexicographic_fails_left_distrib` proved in `formal/DGS/SemiringCatalog.lean`).
 - **Bit-exact IEEE-754 preservation:** `Bottleneck` performs zero float arithmetic (comparisons/copies only), so returned capacities are bit-for-bit exact input edge values.
 
@@ -26,5 +25,4 @@ Computes the maximum sustainable capacity of a single un-splittable stream betwe
 
 ## Implementation & Verification
 - Go: `semiring/bottleneck.go`, `semiring/semiring_prop_test.go`
-- Python / SQLite: downstream `src/dgs/solvers/semirings.py`, downstream `src/dgs/solvers/sql_semiring.py`
 - Lean 4: `formal/DGS/SemiringCatalog.lean` (`bottleneckCapacity`, `bottleneck_lexicographic_fails_left_distrib`)

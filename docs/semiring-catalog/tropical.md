@@ -2,9 +2,6 @@
 
 ## Plain-English Operational Goal
 Computes exact minimum-cost paths (`TropicalMinPlus`: latency, hops, surprisal $-\ln p$) or maximum-gain/longest-delay paths (`TropicalMaxPlus`: DAG critical path, goal fitness, log-likelihood $\ln p$) across boundary doors.
-- **Domain solvers:**
-  - `TropicalMinPlus`: `routing.ShortestPathSolver`, `routing.LowestCostSolver`, `routing.MinHopSolver`, `pipeline.BestCaseLatencySolver`, `agent.MinTokenPathSolver`, `viterbi.NegLogMAPTrellisSolver`.
-  - `TropicalMaxPlus`: `pipeline.CriticalPathSolver`, `routing.WorstCaseDelaySolver`, `viterbi.LogMAPTrellisSolver`.
 
 ## Algebraic Contract & Preconditions
 | Property | `TropicalMinPlus` | `TropicalMaxPlus` |
@@ -29,5 +26,4 @@ Computes exact minimum-cost paths (`TropicalMinPlus`: latency, hops, surprisal $
 
 ## Implementation & Verification
 - Go: `semiring/tropical.go`, `semiring/nan_guard_test.go`, `reducer/guards.go` (`TropicalMinPlusGuard`, `TropicalMaxPlusGuard`)
-- Python / SQLite: downstream `src/dgs/solvers/semirings.py`, downstream `src/dgs/solvers/sql_semiring.py`
 - Lean 4: `formal/DGS/SemiringCatalog.lean` (`tropicalMinPlus`, `tropicalMaxPlus`) + `dgs-oracle` differential parity
