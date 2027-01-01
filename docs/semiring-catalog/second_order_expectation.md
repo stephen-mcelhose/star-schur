@@ -2,7 +2,6 @@
 
 ## Plain-English Operational Goal
 Extends `Expectation` with a second-moment accumulator so a single elimination pass returns **completion probability**, **conditional mean latency/cost**, and **exact variance / standard deviation** across cyclic retry loops—quantifying jitter/spread without Monte Carlo simulation.
-- **Domain solvers:** `pipeline.SLAVarianceSolver`, `agent.RetryLoopSolver` (`AnalyzeRetryLoop`).
 
 ## Algebraic Contract & Preconditions
 | Property | Specification |
@@ -24,4 +23,4 @@ Extends `Expectation` with a second-moment accumulator so a single elimination p
 - Li & Eisner (EMNLP 2009), *First- and Second-Order Expectation Semirings with Applications to Minimum-Risk Training on Translation Forests* — https://aclanthology.org/D09-1005/
 
 ## Implementation & Verification
-- Go: `semiring/second_order_expectation.go`, `semiring/nan_guard_test.go`, `reducer/guards.go` (`SecondOrderExpectationGuard`), downstream `go/domain/agent/agent.go`
+- Go: `semiring/second_order_expectation.go`, `semiring/nan_guard_test.go`, `reducer/guards.go` (`SecondOrderExpectationGuard`)

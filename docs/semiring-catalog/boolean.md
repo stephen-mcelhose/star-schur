@@ -2,7 +2,6 @@
 
 ## Plain-English Operational Goal
 Answers binary yes/no reachability across any directed graph (cyclic or acyclic): *"Can traffic, a fault, or a packet reach boundary door $j$ from door $i$?"*
-- **Domain solvers:** `pipeline.BlastRadiusSolver`, `routing.RouteReachabilitySolver`, `netkat.ReachabilitySolver` (all zero-value safe).
 
 ## Algebraic Contract & Preconditions
 | Property | Specification |
@@ -25,5 +24,4 @@ Answers binary yes/no reachability across any directed graph (cyclic or acyclic)
 
 ## Implementation & Verification
 - Go: `semiring/boolean.go`, `semiring/semiring_prop_test.go`
-- Python / SQLite: downstream `src/dgs/solvers/semirings.py`, downstream `src/dgs/solvers/sql_semiring.py`
 - Lean 4: `formal/DGS/SemiringCatalog.lean` (`booleanReachability`, `booleanConway`) + `dgs-oracle` differential parity

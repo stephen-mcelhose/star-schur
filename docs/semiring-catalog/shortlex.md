@@ -2,8 +2,8 @@
 
 ## Plain-English Operational Goal
 Recovers the **shortest** (fewest-hop, lexicographically smallest tie-broken) exact node/edge sequence between boundary doors in a single elimination pass without storing parent pointers or blowing up into exponential expressions:
-- **Standalone:** Unweighted shortest-hop path reconstruction (used in Pass 2 of `ComputeMaxFlowSemiring` in downstream `learn/internal/maxflow/maxflow.go`).
-- **Paired via `Lexicographic[Tropical*, ShortLex]`:** Recovers the exact winning stage trace, router hop trace, agent step trajectory, or Viterbi hidden-state sequence alongside the optimal scalar cost (`pipeline.CriticalPathTraceSolver`, `pipeline.BestCaseTraceSolver`, `routing.ShortestRouteTraceSolver`, `agent.MinTokenTrajectorySolver`, `viterbi.NegLogMAPPathSolver`).
+- **Standalone:** Unweighted shortest-hop path reconstruction.
+- **Paired via `Lexicographic[Tropical*, ShortLex]`:** Recovers the exact winning stage trace, router hop trace, agent step trajectory, or Viterbi hidden-state sequence alongside the optimal scalar cost.
 
 ## Algebraic Contract & Preconditions
 | Property | Specification |
@@ -27,5 +27,5 @@ Recovers the **shortest** (fewest-hop, lexicographically smallest tie-broken) ex
 - Mohri (2002), *Semiring Frameworks and Algorithms for Shortest-Distance Problems* — https://doi.org/10.25596/jalc-2002-321
 
 ## Implementation & Verification
-- Go: `semiring/shortlex.go`, `semiring/shortlex_test.go`, downstream `learn/internal/maxflow/maxflow.go`
+- Go: `semiring/shortlex.go`, `semiring/shortlex_test.go`
 - Lean 4: `formal/DGS/SemiringCatalog.lean` (`shortLex`, `shortLexConway`)

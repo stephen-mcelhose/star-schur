@@ -2,7 +2,6 @@
 
 ## Plain-English Operational Goal
 Computes both **total transition probability** $p$ and **probability-weighted expected step metric** $v = \mathbb{E}[X \cdot \mathbb{1}_{\text{reach}}]$ across cyclic retry loops in a single elimination pass. Dividing `v / p` (`ConditionalMean()`) yields exact conditional mean SLA dwell time, token burn, retry amplification, or Mean First Passage Time (MFPT).
-- **Domain solvers:** `pipeline.SLADwellSolver`, `pipeline.PipelineCostSolver`, `pipeline.RetryAmplificationSolver`, `routing.ExpectedRouteLatencySolver`, `agent.ExpectedTokenBurnSolver`, `agent.ExpectedToolCallsSolver`, `viterbi.ExpectedStateDwellTrellisSolver`.
 
 ## Algebraic Contract & Preconditions
 | Property | Specification |
