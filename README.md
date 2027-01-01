@@ -1,14 +1,14 @@
 # `star-schur`
 
-Formally verified Go + Lean 4 library for **generalized Schur-complement and Kleene-star semiring state reduction**.
+Go library for **generalized Schur-complement and Kleene-star semiring state reduction**, with algebraic identities machine-checked in Lean 4 (`42` theorems, `0 sorry`) and Go implementations differentially tested against an exact Lean 4 oracle.
 
 Given a weighted directed graph partitioned into **capturing (boundary) states** $X$ and **interior states** $Y$, `star-schur` eliminates $Y$ via exact 2×2 block Kleene-star / Schur-complement reduction to produce the equivalent $M \times M$ boundary operator on $X$:
 
 $$S = A + B \otimes D^{*} \otimes C$$
 
 - **Minimal runtime dependencies:** Go stdlib + `golang.org/x/sync` only.
-- **19 algebraic rigs (`semiring/`):** `LinearField`, `TropicalMinPlus`, `TropicalMaxPlus`, `Bottleneck`, `SumProduct`, `MaxProduct`, `Log`, `Boolean`, `Divisibility`, `Regexp`, `Provenance`, `Expectation`, `SecondOrderExpectation`, `ShortLex`, plus `Product`, `Lexicographic`, `Dual`, `VectorDual4`, and `DualLinearField` combinators — each documented in [`docs/semiring-catalog/`](docs/semiring-catalog/README.md).
-- **Lean 4 + Mathlib formal proofs (`formal/`):** 42 machine-checked theorems (`0 sorry`) certifying 2×2 Kleene-star unfolding, vertex-separator scatter-gather, Meyer stochastic complement, Kron reduction, Gaussian precision-block Schur inverse, streaming delta equivalence, and dual-number sensitivity — plus a 17-rig exact Lean oracle (`dgs-oracle`) differentially tested against Go via `pgregory.net/rapid`.
+- **13 base rigs + 4 composable combinators (`semiring/`):** `LinearField`, `TropicalMinPlus`, `TropicalMaxPlus`, `Bottleneck`, `SumProduct`, `MaxProduct`, `Log`, `Boolean`, `Divisibility`, `DualDivisibility`, `Regexp`, `Provenance`, `ShortLex`, composed via `Product`, `Lexicographic`, `Dual`, and `VectorDual4` (plus specialized `Expectation` / `SecondOrderExpectation` dual aliases) — each documented in [`docs/semiring-catalog/`](docs/semiring-catalog/README.md).
+- **Lean 4 algebraic proofs + differential oracle (`formal/`):** 42 machine-checked theorems (`0 sorry`) over exact algebraic models (`ℚ`, `ℕ`, `Bool`, abstract `StarSemiring`/`ConwayStarSemiring`) certifying 2×2 Kleene-star unfolding, elimination-order invariance, vertex-separator scatter-gather, Meyer stochastic complement, Kron reduction, Gaussian precision-block Schur inverse, streaming delta equivalence, and dual-number sensitivity. Go `float64` implementations are differentially tested against an exact 17-rig Lean 4 executable oracle (`dgs-oracle`) via `pgregory.net/rapid` (IEEE-754 floating-point rounding itself is validated empirically via property tests, not proved in Lean 4).
 - **Vertex-separator scatter-gather & streaming (`reducer/`, `streaming/`):** decompose graphs into bounded local boxes ($\le 12$ direct children per box), eliminate each subdomain independently in parallel, and re-fold only modified subdomains in $O(M^2)$ via `BoundaryCoordinator`.
 
 ## Install
