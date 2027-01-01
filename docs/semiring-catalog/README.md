@@ -2,7 +2,7 @@
 
 Canonical per-rig specifications for every semiring and combinator in [`semiring/`](../../semiring/). Each card follows the [`feature_math_or_solver.md`](../../.github/ISSUE_TEMPLATE/feature_math_or_solver.md) contract (Plain-English Goal, Algebraic Contract, Known Numerical Hazards, Verified Primary References, Lean 4 Proof, and Guard).
 
-Enforced 1:1 with `semiring/*.go` (plus path, domain-solver, guard, and DOI checks) by [`scripts/check_semiring_catalog.py`](../../scripts/check_semiring_catalog.py) (`make catalog-check` / `make catalog-links`).
+Enforced 1:1 with `semiring/*.go` (plus path, guard, and DOI checks) by [`scripts/check_semiring_catalog.py`](../../scripts/check_semiring_catalog.py) (`make catalog-check` / `make catalog-links`).
 
 | Rig / Combinator | Carrier (`T`) | Guard | Lean 4 Proof | Card |
 | :--- | :--- | :--- | :--- | :--- |
