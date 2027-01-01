@@ -33,6 +33,6 @@ func (s Bottleneck) One() float64 {
 // Star computes the Kleene closure: a* = ⊕_{k=0}^∞ a^k.
 // For Bottleneck:
 //   - a* = +∞ for any a (repeating a bottleneck route zero times yields unconstrained identity +∞)
-func (s Bottleneck) Star(a float64) float64 {
+func (s Bottleneck) Star(_ float64) float64 {
 	return math.Inf(1)
 }

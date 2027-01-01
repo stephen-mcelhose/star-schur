@@ -3,7 +3,7 @@ package semiring
 // DualValue carries a primary path weight alongside a coupled first-order derivative
 // or secondary measurement (representing k + d*ε in the dual-number / split-extension
 // star-semiring K[ε]/(ε^2)).
-// Comparable whenever T is comparable, so it works directly with go/reducer/compose.go
+// Comparable whenever T is comparable, so it works directly with reducer/compose.go
 // and ReduceSemiringAcrossSubdomains.
 type DualValue[T comparable] struct {
 	Primary    T

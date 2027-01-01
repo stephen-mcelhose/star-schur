@@ -1,9 +1,9 @@
 /-
-Certifies: `go/semiring/semiring.go` (`Semiring[T]`) and `go/reducer/guards.go` (`SemiringGuard[T]`).
+Certifies: `semiring/semiring.go` (`Semiring[T]`) and `reducer/guards.go` (`SemiringGuard[T]`).
 
 Defines:
   1. `StarSemiring`: the five scalar operations (`zero`, `one`, `plus`, `times`, `star`) plus
-     an explicit `isConvergent` guard predicate mirroring `go/reducer/guards.go`.
+     an explicit `isConvergent` guard predicate mirroring `reducer/guards.go`.
   2. `ConwayStarSemiring`: extends `StarSemiring` with Conway's sum-star and product-star laws
      (`(a ⊕ b)* = a* ⊗ (b ⊗ a*)*`, `(a ⊗ b)* = 1 ⊕ a ⊗ (b ⊗ a)* ⊗ b`), which are mathematically
      required for elimination-order invariance (`BlockElimination.lean`).
@@ -20,7 +20,7 @@ namespace DGS
 Classical math: **Closed / Star-Semiring (Star-Rig)** (Lehmann 1977; Mohri 2002).
 A `StarSemiring` supplies the five scalar operations used by our generic elimination engine
 (`zero`, `one`, `plus`, `times`, `star`) together with a convergence guard `isConvergent`
-matching `go/reducer/guards.go`.
+matching `reducer/guards.go`.
 
 We intentionally do NOT assume `plus` is idempotent (`a ⊕ a = a`) or `times` is commutative
 (`a ⊗ b = b ⊗ a`), so every theorem proved over `StarSemiring` holds for any valid instance

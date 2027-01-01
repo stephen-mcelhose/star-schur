@@ -83,7 +83,8 @@ func TestReduceSemiringWithTrace_MUST_validate_boundary_inputs_and_guards(t *tes
 
 	// nil ctx MUST return error.
 	//lint:ignore SA1012 intentionally testing nil context boundary validation
-	_, _, err := reducer.ReduceSemiringWithTrace(nil, rig, g, reducer.TropicalMinPlusGuard())
+	var nilCtx context.Context
+	_, _, err := reducer.ReduceSemiringWithTrace(nilCtx, rig, g, reducer.TropicalMinPlusGuard())
 	require.Error(t, err)
 
 	// canceled ctx MUST return error.

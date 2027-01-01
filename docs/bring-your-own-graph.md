@@ -2,7 +2,7 @@
 
 Want to see how `distributed-graph-solvers` works on **your** system without learning any new math or reading through multiple domain docs?
 
-Copy the prompt block below into any AI assistant (alongside [`go/semiring/semiring.go`](../go/semiring/semiring.go), [`go/semiring/README.md`](../go/semiring/README.md), and [`go/reducer/semiring_scatter.go`](../go/reducer/semiring_scatter.go)), fill in the **4 required questions** (plus optional Q5) using your own team's vocabulary, and it will generate a runnable, idiomatic Go wrapper tailored to your workflow.
+Copy the prompt block below into any AI assistant (alongside [`go/semiring/semiring.go`](../semiring/semiring.go), [`go/semiring/README.md`](../semiring/README.md), and [`go/reducer/semiring_scatter.go`](../reducer/semiring_scatter.go)), fill in the **4 required questions** (plus optional Q5) using your own team's vocabulary, and it will generate a runnable, idiomatic Go wrapper tailored to your workflow.
 
 ---
 
@@ -114,9 +114,9 @@ or package + `example_test.go`) plus a small `rapid` law test that:
 
 ## Reference Examples Already in This Repo
 
-- [`go/domain/routing`](../go/domain/routing/README.md) — Shortest-path (`TropicalMinPlus`), widest-path (`Bottleneck`), and cost/hop (`Lexicographic`) routing.
-- [`go/domain/kron`](../go/domain/kron/README.md) — Electrical network Laplacian Kron reduction (`LinearField` / `StateReducer`).
-- [`go/domain/netkat`](../go/domain/netkat/README.md) — Packet-forwarding reachability (`Boolean`) and path expressions (`Regexp`).
-- [`go/domain/factor`](../go/domain/factor/README.md) — Graphical-model interior variable marginalization (`SumProduct`).
-- [`go/domain/viterbi`](../go/domain/viterbi/README.md) — HMM trellis MAP reduction (`MaxProduct`) and log-space marginals (`Log`).
-- [`go/streaming/example_test.go`](../go/streaming/example_test.go) — Live concurrent regional workers feeding a `BoundaryCoordinator` over a Go channel.
+- [`go/domain/routing`](https://github.com/stephen-mcelhose/distributed-graph-solvers/blob/main/go/domain/routing/README.md) — Shortest-path (`TropicalMinPlus`), widest-path (`Bottleneck`), and cost/hop (`Lexicographic`) routing.
+- [`go/domain/kron`](https://github.com/stephen-mcelhose/distributed-graph-solvers/blob/main/go/domain/kron/README.md) — Electrical network Laplacian Kron reduction (`LinearField` / `StateReducer`).
+- [`go/domain/netkat`](https://github.com/stephen-mcelhose/distributed-graph-solvers/blob/main/go/domain/netkat/README.md) — Packet-forwarding reachability (`Boolean`) and path expressions (`Regexp`).
+- [`go/domain/factor`](https://github.com/stephen-mcelhose/distributed-graph-solvers/blob/main/go/domain/factor/README.md) — Graphical-model interior variable marginalization (`SumProduct`).
+- [`go/domain/viterbi`](https://github.com/stephen-mcelhose/distributed-graph-solvers/blob/main/go/domain/viterbi/README.md) — HMM trellis MAP reduction (`MaxProduct`) and log-space marginals (`Log`).
+- [`go/streaming/example_test.go`](../streaming/example_test.go) — Live concurrent regional workers feeding a `BoundaryCoordinator` over a Go channel.

@@ -3,12 +3,10 @@
 Verifies that `docs/semiring-catalog/` stays mechanically synced with the codebase:
   1. 1:1 correspondence between `semiring/<rig>.go` and `docs/semiring-catalog/<rig>.md`,
      and every card is indexed in `docs/semiring-catalog/README.md`.
-  2. Every backticked repo path (`go/...`, `src/...`, `formal/...`, `docs/...`, `learn/...`)
+  2. Every backticked repo path (`graph/...`, `semiring/...`, `reducer/...`, `streaming/...`, `formal/...`, `docs/...`)
      referenced in a catalog card exists on disk.
-  3. Every backticked `<domain>.<Symbol>` (for `go/domain/<domain>`) exists as a declared
-     Go type, function, or method in `go/domain/<domain>/*.go`.
-  4. Every backticked `<Name>Guard` exists as a declared function in `reducer/guards.go`.
-  5. With `--check-links`: verifies every external `https://` URL in `docs/semiring-catalog/`
+  3. Every backticked `<Name>Guard` exists as a declared function in `reducer/guards.go`.
+  4. With `--check-links`: verifies every external `https://` URL in `docs/semiring-catalog/`
      and `.github/ISSUE_TEMPLATE/` resolves (using the DOI Handle API for `doi.org/` links so
      publisher bot-walls don't mask real 404 DOIs).
 """

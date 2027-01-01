@@ -1,8 +1,8 @@
 /-
 Certifies:
-  - `go/reducer/leaves.go` (`shiftToFundamentalForm` L138, `recoverFromFundamentalForm` L150)
-  - `go/reducer/reducer.go` (`ConditionOnBoundarySurvival`, scale-invariant conditioning)
-  - `go/graph/laplacian.go` (`BuildWeightedLaplacian`) & `go/domain/kron`
+  - `reducer/leaves.go` (`shiftToFundamentalForm` L138, `recoverFromFundamentalForm` L150)
+  - `reducer/reducer.go` (`ConditionOnBoundarySurvival`, scale-invariant conditioning)
+  - `graph/laplacian.go` (`BuildWeightedLaplacian`) & `go/domain/kron`
   - `go/domain/factor` (Gaussian precision-matrix marginalization via Schur complement)
   - `go/measurement/semiring_builder.go` (`ExpectedInteriorDwellTime`)
   - `docs/math-toolbox.md` (`T-01`, `T-02`, `T-03`, `T-07`, `T-10`)
@@ -70,7 +70,7 @@ def frobeniusConditionSq {k : Type*} [Fintype k] (D DInv : Matrix k k ℚ) : ℚ
   frobeniusNormSq D * frobeniusNormSq DInv
 
 /--
-Certifies `T-01` (algebraic scale-invariance of Frobenius conditioning in `go/reducer/`):
+Certifies `T-01` (algebraic scale-invariance of Frobenius conditioning in `reducer/`):
 Scaling a pivot block `D` by any non-zero factor `α ≠ 0` (and its inverse by `α⁻¹`) leaves
 the squared Frobenius condition number `κ_F(α·D)² = κ_F(D)²` completely unchanged.
 Classical math: **Scale Invariance of the Frobenius Condition Number (`κ_F`)**.
@@ -86,7 +86,7 @@ theorem frobenius_condition_number_is_scale_invariant
   field_simp [hα]
 
 /--
-Certifies `T-02` (`go/reducer/leaves.go:138, 150`):
+Certifies `T-02` (`reducer/leaves.go:138, 150`):
 Running linear Schur complement on the Fundamental-Form blocks `(I - A, -B, -C, (I - D)⁻¹)`
 and recovering `I - S` yields the exact stochastic complement `A + B * (I - D)⁻¹ * C`.
 Classical math: **Meyer's Stochastic Complementation via Fundamental Form (`I - M`)** (Meyer 1989).
@@ -129,7 +129,7 @@ theorem dag_nilpotent_fundamental_inverse
   simp only [shiftToFundamentalForm, hGeom d, hGeomR d, hNil, sub_zero, and_self]
 
 /--
-Certifies `go/domain/kron` and `go/graph/laplacian.go`:
+Certifies `go/domain/kron` and `graph/laplacian.go`:
 If a block Laplacian `[[A, B], [C, D]]` has zero row sums (`A *ᵥ 1 + B *ᵥ 1 = 0` and
 `C *ᵥ 1 + D *ᵥ 1 = 0`) and `DInv * D = 1`, then the Kron-reduced boundary Laplacian
 `A - B * DInv * C` also has zero row sums (`(A - B * DInv * C) *ᵥ 1 = 0`).
@@ -158,7 +158,7 @@ theorem kron_reduction_preserves_zero_row_sums
     _ = 0 := hRowTop
 
 /--
-Certifies Meyer (1989) stochastic complementation (`go/reducer/leaves.go`, `T-02`):
+Certifies Meyer (1989) stochastic complementation (`reducer/leaves.go`, `T-02`):
 If a block Markov transition matrix `[[A, B], [C, D]]` is row-stochastic and entrywise
 non-negative, and `fundInv` is a non-negative left inverse of `shiftToFundamentalForm D = I - D`,
 then `stochasticComplement A B C fundInv` is both row-stochastic (`P_X *ᵥ 1 = 1`) and
@@ -203,7 +203,7 @@ theorem stochastic_complement_is_stochastic
     · exact hC r j
 
 /--
-Certifies `T-03` (`go/reducer/reducer.go:ConditionOnBoundarySurvival`):
+Certifies `T-03` (`reducer/reducer.go:ConditionOnBoundarySurvival`):
 Normalizing any non-negative row vector `r` with strictly positive sum `0 < ∑ j, r j`
 produces a valid probability distribution: entries lie in `[0, 1]` and sum to `1`.
 Classical math: **Conditional Transition Normalization (Bayes / Survival Conditioning)**.

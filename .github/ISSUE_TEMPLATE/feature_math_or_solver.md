@@ -41,8 +41,8 @@ labels: ["enhancement", "math-core"]
 <!-- Document what is already settled (existing types, guards, files to reuse) and leave clear room for the implementing agent to explore and add value. -->
 
 ### What Already Exists (Reuse, Do Not Duplicate)
-- `go/semiring/...`
-- `go/reducer/...`
+- `semiring/...`
+- `reducer/...`
 
 ### Prototype Sketch
 ```go

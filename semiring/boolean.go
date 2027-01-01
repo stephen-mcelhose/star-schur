@@ -32,6 +32,6 @@ func (s Boolean) One() bool {
 // For Boolean algebra:
 //   - false* = true (0 steps = true)
 //   - true* = true (true || true || ... = true)
-func (s Boolean) Star(a bool) bool {
+func (s Boolean) Star(_ bool) bool {
 	return true
 }

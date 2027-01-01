@@ -1,6 +1,6 @@
 /-
 Certifies:
-  - `go/reducer/working_matrix.go` (`eliminateSemiringPivotPairInPlace`, `eliminateSemiringScalarPivotInPlace`)
+  - `reducer/working_matrix.go` (`eliminateSemiringPivotPairInPlace`, `eliminateSemiringScalarPivotInPlace`)
   - `src/dgs/solvers/sql_schur.py` and `src/dgs/solvers/sql_semiring.py` (`C-03` odd tail step)
   - `docs/math-toolbox.md` (`T-04`)
 
@@ -22,7 +22,7 @@ namespace DGS
 /--
 Single-node 1×1 Kleene-star elimination update for entry `(i, j)` when eliminating pivot `p`:
   `M'[i, j] = M[i, j] ⊞ M[i, p] ⊠ M[p, p]* ⊠ M[p, j]`
-Matches `eliminateSemiringScalarPivotInPlace` in `go/reducer/working_matrix.go`.
+Matches `eliminateSemiringScalarPivotInPlace` in `reducer/working_matrix.go`.
 (Abstracts the flat row-major `workingMatrix[T]` as a pure mathematical function `ι → ι → α`.)
 -/
 def eliminateOneNode {α : Type u} {ι : Type v} (s : StarSemiring α)
@@ -33,7 +33,7 @@ def eliminateOneNode {α : Type u} {ι : Type v} (s : StarSemiring α)
 Two-node 2×2 block Kleene-star elimination update for entry `(i, j)` when eliminating pivot
 pair `(p0, p1)` simultaneously using `computeStar2x2`:
   `M'[i, j] = M[i, j] ⊞ [M[i, p0], M[i, p1]] ⊠ D* ⊠ [M[p0, j], M[p1, j]]^T`
-Matches `eliminateSemiringPivotPairInPlace` in `go/reducer/working_matrix.go`.
+Matches `eliminateSemiringPivotPairInPlace` in `reducer/working_matrix.go`.
 -/
 def eliminateTwoNodes {α : Type u} {ι : Type v} (s : StarSemiring α)
     (M : ι → ι → α) (p0 p1 : ι) : ι → ι → α :=
@@ -193,7 +193,7 @@ private lemma star2x2_is_symmetric_under_pivot_swap (d : Matrix2x2 α)
 /--
 Classical math: **Elimination-Order Invariance / Commutativity of Gaussian–Kleene Pivoting**
 over `ConwayStarSemiring`s (Conway 1971).
-Certifies elimination-order invariance (`T-04`, `go/reducer/working_matrix.go`):
+Certifies elimination-order invariance (`T-04`, `reducer/working_matrix.go`):
 Over any `ConwayStarSemiring`, eliminating internal node `p1` then `p0` yields the EXACT
 same reduced matrix entry as eliminating `p0` then `p1`.
 -/
