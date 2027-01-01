@@ -1,7 +1,9 @@
 .DEFAULT_GOAL := help
 SHELL := /bin/bash
 
-SPEC_DIR ?= docs/specs
+SPEC_DIR ?=
+
+SPEC_OUT_FLAG := $(if $(SPEC_DIR),--out-dir $(SPEC_DIR),)
 
 .PHONY: help check go-fmt go-fmt-check go-fix go-vet go-lint go-test go-doc go-check go-bench \
 	specs specs-graph specs-semiring specs-reducer specs-streaming \
@@ -40,20 +42,20 @@ go-bench: ## Run Go semiring scatter-gather and streaming benchmarks
 	go test -run='^$$' -bench='Benchmark(ReduceSemiring|Hierarchical1000Node)' -benchmem ./reducer
 	go test -run='^$$' -bench='BenchmarkStreamingUpdate_vs_BatchReduce' -benchmem ./streaming
 
-specs: ## Generate all RFC 2119 runnable specs into SPEC_DIR (default: docs/specs)
-	python3 scripts/generate_specs.py --all --out-dir $(SPEC_DIR)
+specs: ## Print all RFC 2119 runnable specs to stdout (pass SPEC_DIR=dir to write files)
+	python3 scripts/generate_specs.py --all $(SPEC_OUT_FLAG)
 
-specs-graph: ## Generate RFC 2119 runnable specs for ./graph
-	python3 scripts/generate_specs.py --pkg ./graph --out-dir $(SPEC_DIR)
+specs-graph: ## Print RFC 2119 runnable specs for ./graph to stdout
+	python3 scripts/generate_specs.py --pkg ./graph $(SPEC_OUT_FLAG)
 
-specs-semiring: ## Generate RFC 2119 runnable specs for ./semiring
-	python3 scripts/generate_specs.py --pkg ./semiring --out-dir $(SPEC_DIR)
+specs-semiring: ## Print RFC 2119 runnable specs for ./semiring to stdout
+	python3 scripts/generate_specs.py --pkg ./semiring $(SPEC_OUT_FLAG)
 
-specs-reducer: ## Generate RFC 2119 runnable specs for ./reducer
-	python3 scripts/generate_specs.py --pkg ./reducer --out-dir $(SPEC_DIR)
+specs-reducer: ## Print RFC 2119 runnable specs for ./reducer to stdout
+	python3 scripts/generate_specs.py --pkg ./reducer $(SPEC_OUT_FLAG)
 
-specs-streaming: ## Generate RFC 2119 runnable specs for ./streaming
-	python3 scripts/generate_specs.py --pkg ./streaming --out-dir $(SPEC_DIR)
+specs-streaming: ## Print RFC 2119 runnable specs for ./streaming to stdout
+	python3 scripts/generate_specs.py --pkg ./streaming $(SPEC_OUT_FLAG)
 
 prose-check: ## Verify clickable Domain Prose Read-Aloud file#L<line> anchors
 	python3 scripts/check_read_alouds.py

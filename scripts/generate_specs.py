@@ -201,7 +201,7 @@ def render_spec_markdown(pkg: str, surface: SpecSurface, git_sha: str, doc_text:
         lines.extend(["```go", doc_text, "```", ""])
     lines.extend(
         [
-            f"- **Package:** `go/{pkg.removeprefix('./')}`",
+            f"- **Package:** `{pkg.removeprefix('./')}`",
             f"- **Source Tests:** {source_list}",
             f"- **Verified SHA:** `{git_sha}`",
             "",
