@@ -89,10 +89,18 @@ verify-formal: formal-sync ## Build Lean 4 proofs & dgs-oracle and run Go rapid 
 
 check: prose-check formal-sync catalog-check go-check ## Run prose, formal-sync, catalog-check, and Go race-checked tests
 
-release: ## Tag & publish a GitHub release (usage: make release VERSION=v0.3.0 [DRY_RUN=1])
+# SemVer rules (https://semver.org/):
+#   - Pre-1.0 (v0.Y.Z): bump MINOR for new features or breaking API changes, PATCH for fixes/docs.
+#   - Post-1.0 (vX.Y.Z): bump MAJOR for breaking API changes, MINOR for backwards-compatible features, PATCH for fixes.
+release: ## Tag & publish a GitHub release (usage: make release VERSION=vX.Y.Z [DRY_RUN=1])
 	@set -euo pipefail; \
 	if [ -z "$${VERSION:-}" ] || ! echo "$$VERSION" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$$'; then \
-		echo "Usage: make release VERSION=vX.Y.Z [DRY_RUN=1]" >&2; exit 1; \
+		latest="$$(git describe --tags --abbrev=0 2>/dev/null || echo 'v0.0.0')"; \
+		echo "Usage: make release VERSION=vX.Y.Z [DRY_RUN=1]" >&2; \
+		echo "Current latest tag: $$latest (SemVer rules: https://semver.org/)" >&2; \
+		echo "  Pre-1.0:  bump minor for features/breaking changes, patch for fixes/docs" >&2; \
+		echo "  Post-1.0: bump major for breaking, minor for features, patch for fixes" >&2; \
+		exit 1; \
 	fi; \
 	command -v gh >/dev/null 2>&1 || { echo "Missing 'gh' CLI" >&2; exit 1; }; \
 	branch="$$(git rev-parse --abbrev-ref HEAD)"; \
