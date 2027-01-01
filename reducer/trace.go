@@ -66,30 +66,12 @@ func ReduceSemiringWithTrace[T comparable](
 			return SemiringReductionResult[T]{}, nil, err
 		}
 		passes++
-
-		if remaining >= 2 {
-			p0 := mat.activeCount - 2
-			p1 := mat.activeCount - 1
-			p0ID, p1ID := mat.nodes[p0], mat.nodes[p1]
-			if err := guard.CheckPair(
-				p0ID, p1ID,
-				mat.Get(p0, p0), mat.Get(p0, p1), mat.Get(p1, p0), mat.Get(p1, p1),
-			); err != nil {
-				return SemiringReductionResult[T]{}, nil, err
-			}
-			eliminateSemiringPivotPairInPlace(&mat, rig, isZero)
-			remaining -= 2
-			steps = append(steps, snapshotWorkingMatrix(passes, []graph.NodeID{p0ID, p1ID}, mat, isZero))
-		} else {
-			p0 := mat.activeCount - 1
-			p0ID := mat.nodes[p0]
-			if err := guard.CheckScalar(p0ID, mat.Get(p0, p0)); err != nil {
-				return SemiringReductionResult[T]{}, nil, err
-			}
-			eliminateSemiringScalarPivotInPlace(&mat, rig, isZero)
-			remaining--
-			steps = append(steps, snapshotWorkingMatrix(passes, []graph.NodeID{p0ID}, mat, isZero))
+		eliminated, consumed, err := stepTracedElimination(&mat, rig, guard, isZero, remaining)
+		if err != nil {
+			return SemiringReductionResult[T]{}, nil, err
 		}
+		remaining -= consumed
+		steps = append(steps, snapshotWorkingMatrix(passes, eliminated, mat, isZero))
 	}
 
 	res := SemiringReductionResult[T]{
@@ -98,6 +80,35 @@ func ReduceSemiringWithTrace[T comparable](
 		EliminationPasses: passes,
 	}
 	return res, steps, nil
+}
+
+func stepTracedElimination[T comparable](
+	mat *workingMatrix[T],
+	rig semiring.Semiring[T],
+	guard SemiringGuard[T],
+	isZero func(T) bool,
+	remaining int,
+) ([]graph.NodeID, int, error) {
+	if remaining >= 2 {
+		p0 := mat.activeCount - 2
+		p1 := mat.activeCount - 1
+		p0ID, p1ID := mat.nodes[p0], mat.nodes[p1]
+		if err := guard.CheckPair(
+			p0ID, p1ID,
+			mat.Get(p0, p0), mat.Get(p0, p1), mat.Get(p1, p0), mat.Get(p1, p1),
+		); err != nil {
+			return nil, 0, err
+		}
+		eliminateSemiringPivotPairInPlace(mat, rig, isZero)
+		return []graph.NodeID{p0ID, p1ID}, 2, nil
+	}
+	p0 := mat.activeCount - 1
+	p0ID := mat.nodes[p0]
+	if err := guard.CheckScalar(p0ID, mat.Get(p0, p0)); err != nil {
+		return nil, 0, err
+	}
+	eliminateSemiringScalarPivotInPlace(mat, rig, isZero)
+	return []graph.NodeID{p0ID}, 1, nil
 }
 
 func snapshotWorkingMatrix[T comparable](

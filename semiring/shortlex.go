@@ -80,7 +80,8 @@ func (ShortLex) Star(string) string { return "" }
 // equal-hop paths have equal byte length and lexicographic string comparison
 // matches true signed int64 order (including negative IDs).
 func EncodeShortLexToken(id int64) string {
-	return fmt.Sprintf("%016x", uint64(id)^(1<<63)) //nolint:gosec // order-preserving sign-bit flip for lexicographic hex encoding
+	// bijectively maps [MinInt64, MaxInt64] -> [0, MaxUint64]
+	return fmt.Sprintf("%016x", uint64(id)^(1<<63)) //nolint:gosec // bijectively maps [MinInt64, MaxInt64] -> [0, MaxUint64]
 }
 
 // DecodeShortLexTokens decodes a ShortLex concatenation of fixed-width tokens
@@ -100,7 +101,8 @@ func DecodeShortLexTokens(encoded string) ([]int64, error) {
 		if err != nil {
 			return nil, fmt.Errorf("invalid ShortLex hex token %q at index %d: %w", chunk, i, err)
 		}
-		out[i] = int64(v ^ (1 << 63)) //nolint:gosec // inverse of order-preserving sign-bit flip
+		// exact inverse across all 2^64 bit patterns
+		out[i] = int64(v ^ (1 << 63)) //nolint:gosec // exact inverse across all 2^64 bit patterns
 	}
 	return out, nil
 }

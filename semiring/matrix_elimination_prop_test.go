@@ -273,6 +273,7 @@ func assertMatrixEliminationOrderInvariance[T any](
 	m [4][4]T,
 	assertEq func(expected, actual T),
 ) {
+	rt.Helper()
 	b23 := eliminateNode(s, eliminateNode(s, m, 2), 3)
 	b32 := eliminateNode(s, eliminateNode(s, m, 3), 2)
 

@@ -186,6 +186,7 @@ func assertStar2x2FixedPoint[T any](
 	d [2][2]T,
 	assertEq func(expected, actual T),
 ) {
+	rt.Helper()
 	s00, s01, s10, s11 := semiring.Star2x2(s, d[0][0], d[0][1], d[1][0], d[1][1])
 	star := [2][2]T{{s00, s01}, {s10, s11}}
 	one, zero := s.One(), s.Zero()
