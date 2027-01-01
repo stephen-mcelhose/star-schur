@@ -32,8 +32,9 @@ func (r SemiringReductionResult[T]) At(src, dst graph.NodeID) (T, bool) {
 //
 // Safety:
 //   - Rig (and any inner Base/SemiringA/SemiringB fields) must be non-nil.
-//   - Use domain New*Solver() constructors for guarded or combinator rigs;
-//     zero-value Solver{} is only safe for Boolean, Bottleneck, Provenance, and Regexp.
+//   - Pair cycle- or overflow-sensitive rigs with their matching reducer.*Guard()
+//     helper (e.g., TropicalMinPlusGuard()) and construct combinators via semiring.New* / MustNew*;
+//     omitting Guard is only safe for total/symbolic rigs (Boolean, Bottleneck, Provenance, Regexp, ShortLex).
 //   - Ingestion/boundary preconditions (e.g., MacroHyperperiodOverflows for
 //     Divisibility) remain the caller's responsibility before calling Reduce.
 type Solver[T comparable, R semiring.Semiring[T]] struct {
